@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..repositories import server_repository, world_repository, event_repository
+from ..repositories import server_repository, world_repository, event_repository, metric_repository
 from ..database import get_db
 from ..models.database import Game, Server, World
 from ..models.server import ServerRequest
@@ -228,6 +228,53 @@ def get_cleanup_error(result) -> str | None:
 
     return output[-2000:] if output else None
 
+@router.get("/{server_id}/metrics/history")
+def server_metric_history(
+    server_id: str,
+    limit: int = 30,
+    database: Session = Depends(get_db),
+):
+    server = get_server_by_name(database, server_id)
+
+    if server is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Server was not found.",
+        )
+
+    limit = max(1, min(limit, 240))
+
+    samples = metric_repository.list_for_server(
+        database=database,
+        server_id=server.id,
+        limit=limit,
+    )
+
+    return {
+        "server_id": server.id,
+        "server_name": server.server_name,
+        "samples": [
+            {
+                "cpu_percent": sample.cpu_percent,
+                "memory_usage_bytes": (
+                    sample.memory_usage_bytes
+                ),
+                "memory_limit_bytes": (
+                    sample.memory_limit_bytes
+                ),
+                "memory_percent": sample.memory_percent,
+                "network_rx_bytes": (
+                    sample.network_rx_bytes
+                ),
+                "network_tx_bytes": (
+                    sample.network_tx_bytes
+                ),
+                "collected_at": sample.collected_at,
+            }
+            for sample in reversed(samples)
+        ],
+    }
+
 @router.get("/{server_id}/metrics")
 def server_metrics(
     server_id: str,
@@ -245,6 +292,13 @@ def server_metrics(
         metrics = collect_container_metrics(
             server.container_name
         )
+
+        sample = metric_repository.create_sample(
+            database=database,
+            server_id=server.id,
+            metrics=metrics,
+        )
+
     except RuntimeError as error:
         raise HTTPException(
             status_code=503,
@@ -267,7 +321,7 @@ def server_metrics(
         "memory_percent": metrics["memory_percent"],
         "network_rx_bytes": metrics["network_rx_bytes"],
         "network_tx_bytes": metrics["network_tx_bytes"],
-        "collected_at": datetime.now(timezone.utc),
+        "collected_at": sample.collected_at,
     }
 
 def perform_server_action(

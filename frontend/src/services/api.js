@@ -75,6 +75,17 @@ async function request(path, options = {}) {
   return data;
 }
 
+export function getServerMetricHistory(
+  server,
+  limit = 30,
+) {
+  return request(
+    `/servers/${encodeURIComponent(
+      server.server_name
+    )}/metrics/history?limit=${limit}`,
+  );
+}
+
 export function getHealth() {
   return request("/health");
 }

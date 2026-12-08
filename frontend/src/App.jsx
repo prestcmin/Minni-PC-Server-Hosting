@@ -6,8 +6,9 @@ import CreateServerForm from "./components/CreateServerForm";
 import ServerList from "./components/ServerList";
 import ServerDetails from "./components/ServerDetails";
 import LoginForm from "./components/LoginForm";
+import MetricHistoryChart from "./components/MetricHistoryChart";
 
-import { getCurrentUser, getServerMetrics, listServers, logout, removeServer, restartServer, startServer, stopServer, } from "./services/api";
+import { getCurrentUser, getServerMetricHistory, getServerMetrics, listServers, logout, removeServer, restartServer, startServer, stopServer, } from "./services/api";
 
 
 function Sidebar({ currentView, onNavigate, isAdmin, }) {
@@ -81,7 +82,125 @@ function formatBytes(bytes) {
   return `${value.toFixed(1)} ${units[unitIndex]}`;
 }
 
-function Dashboard({ servers, metricsByServer = {}, metricsLoading = false, onNavigate, isAdmin = false }) {
+const METRIC_HISTORY_LIMIT = 30;
+
+const EMPTY_METRIC_HISTORY = {
+  cpuPercent: [],
+  memoryPercent: [],
+};
+
+function appendMetricHistory(
+  history,
+  serverList,
+  metricMap
+) {
+  const availableMetrics = serverList
+    .map((server) => metricMap[server.server_name])
+    .filter(Boolean);
+
+  if (availableMetrics.length === 0) {
+    return history;
+  }
+
+  const totalCpuPercent = availableMetrics.reduce(
+    (total, metrics) =>
+      total + (metrics.cpu_percent || 0),
+    0
+  );
+
+  const totalMemoryUsageBytes = availableMetrics.reduce(
+    (total, metrics) =>
+      total + (metrics.memory_usage_bytes || 0),
+    0
+  );
+
+  const totalMemoryLimitBytes = availableMetrics.reduce(
+    (total, metrics) =>
+      total + (metrics.memory_limit_bytes || 0),
+    0
+  );
+
+  const totalMemoryPercent =
+    totalMemoryLimitBytes > 0
+      ? (totalMemoryUsageBytes /
+          totalMemoryLimitBytes) *
+        100
+      : 0;
+
+  return {
+    cpuPercent: [
+      ...history.cpuPercent,
+      totalCpuPercent,
+    ].slice(-METRIC_HISTORY_LIMIT),
+
+    memoryPercent: [
+      ...history.memoryPercent,
+      totalMemoryPercent,
+    ].slice(-METRIC_HISTORY_LIMIT),
+  };
+}
+
+function aggregateSavedHistory(historyEntries) {
+  const histories = historyEntries
+    .map((entry) => entry?.samples || [])
+    .filter((samples) => samples.length > 0);
+
+  if (histories.length === 0) {
+    return EMPTY_METRIC_HISTORY;
+  }
+
+  const sampleCount = Math.max(
+    ...histories.map((samples) => samples.length)
+  );
+
+  const cpuPercent = [];
+  const memoryPercent = [];
+
+  for (let index = 0; index < sampleCount; index += 1) {
+    const samplesAtIndex = histories
+      .map((samples) => samples[index])
+      .filter(Boolean);
+
+    if (samplesAtIndex.length === 0) {
+      continue;
+    }
+
+    const totalCpu = samplesAtIndex.reduce(
+      (total, sample) =>
+        total + (sample.cpu_percent || 0),
+      0
+    );
+
+    const totalMemoryUsage = samplesAtIndex.reduce(
+      (total, sample) =>
+        total + (sample.memory_usage_bytes || 0),
+      0
+    );
+
+    const totalMemoryLimit = samplesAtIndex.reduce(
+      (total, sample) =>
+        total + (sample.memory_limit_bytes || 0),
+      0
+    );
+
+    const totalMemoryPercent =
+      totalMemoryLimit > 0
+        ? (totalMemoryUsage / totalMemoryLimit) * 100
+        : 0;
+
+    cpuPercent.push(totalCpu);
+    memoryPercent.push(totalMemoryPercent);
+  }
+
+  return {
+    cpuPercent: cpuPercent.slice(-METRIC_HISTORY_LIMIT),
+    memoryPercent: memoryPercent.slice(
+      -METRIC_HISTORY_LIMIT
+    ),
+  };
+}
+
+function Dashboard({ servers, metricsByServer = {}, metricsLoading = false, metricHistory = EMPTY_METRIC_HISTORY, onNavigate, isAdmin = false }) {
   const runningServers = servers.filter(
     (server) => server.status === "running",
   );
@@ -238,6 +357,38 @@ function Dashboard({ servers, metricsByServer = {}, metricsLoading = false, onNa
 )}
       </section>
 
+<section className="dashboard-panel">
+  <div className="panel-header">
+    <div>
+      <h3>Usage history</h3>
+      <p>
+        Recent aggregated resource measurements.
+      </p>
+    </div>
+
+    <span>
+      Last {METRIC_HISTORY_LIMIT} samples
+    </span>
+  </div>
+
+  <div className="metric-chart-grid">
+    <MetricHistoryChart
+      title="CPU usage"
+      values={metricHistory.cpuPercent}
+      color="#38bdf8"
+      unit="%"
+    />
+
+    <MetricHistoryChart
+      title="Memory usage"
+      values={metricHistory.memoryPercent}
+      color="#a78bfa"
+      unit="%"
+      maxValue={100}
+    />
+  </div>
+</section>
+
       <section className="dashboard-panel">
         <div className="panel-header">
           <div>
@@ -295,11 +446,36 @@ function App() {
   const [activeActions, setActiveActions] = useState({});
   const [metricsByServer, setMetricsByServer] = useState({});
   const [metricsLoading, setMetricsLoading] = useState(false);
+  const [metricHistory, setMetricHistory] = useState(EMPTY_METRIC_HISTORY);
   const [selectedServer, setSelectedServer] = useState(null);
   const [user, setUser] = useState(null);
   const isAdmin = user?.role === "admin";
   const [authLoading, setAuthLoading] = useState(true);
   const [authError, setAuthError] = useState("");
+
+async function loadMetricHistory(serverList) {
+  if (serverList.length === 0) {
+    setMetricHistory(EMPTY_METRIC_HISTORY);
+    return;
+  }
+
+  const historyEntries = await Promise.all(
+    serverList.map(async (server) => {
+      try {
+        return await getServerMetricHistory(
+          server,
+          METRIC_HISTORY_LIMIT
+        );
+      } catch {
+        return null;
+      }
+    })
+  );
+
+  setMetricHistory(
+    aggregateSavedHistory(historyEntries)
+  );
+}
 
   async function loadMetrics(serverList) {
     if (serverList.length === 0) {
@@ -321,11 +497,20 @@ function App() {
       })
     );
 
-    setMetricsByServer(
-      Object.fromEntries(metricEntries)
-    );
+    const nextMetricsByServer =
+  Object.fromEntries(metricEntries);
 
-    setMetricsLoading(false);
+setMetricsByServer(nextMetricsByServer);
+
+setMetricHistory((currentHistory) =>
+  appendMetricHistory(
+    currentHistory,
+    serverList,
+    nextMetricsByServer
+  )
+);
+
+setMetricsLoading(false);
   }
 
   async function refreshServers() {
@@ -335,6 +520,7 @@ function App() {
     try {
       const result = await listServers();
       setServers(result);
+      await loadMetricHistory(result);
       await loadMetrics(result);
     } catch (requestError) {
       if (requestError.status === 401) {
@@ -347,6 +533,20 @@ function App() {
       setLoading(false);
     }
   }
+
+useEffect(() => {
+  if (!user || servers.length === 0) {
+    return undefined;
+  }
+
+  const interval = window.setInterval(() => {
+    loadMetrics(servers);
+  }, 30000);
+
+  return () => {
+    window.clearInterval(interval);
+  };
+}, [user, servers]);
 
   useEffect(() => {
     let cancelled = false;
@@ -535,6 +735,7 @@ function App() {
               servers={servers}
               metricsByServer={metricsByServer}
               metricsLoading={metricsLoading}
+              metricHistory={metricHistory}
               onNavigate={setCurrentView}
               isAdmin={isAdmin}
             />

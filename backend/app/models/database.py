@@ -1,8 +1,10 @@
 from datetime import datetime, timezone
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     String,
@@ -86,6 +88,11 @@ class Server(Base):
 
     game: Mapped["Game"] = relationship(
         back_populates="servers"
+    )
+
+    metric_samples: Mapped[list["ServerMetricSample"]] = relationship(
+        back_populates="server",
+        cascade="all, delete-orphan",
     )
 
     worlds: Mapped[list["World"]] = relationship(
@@ -336,4 +343,56 @@ class UserSession(Base):
 
     user: Mapped["User"] = relationship(
         back_populates="sessions",
+    )
+
+class ServerMetricSample(Base):
+    __tablename__ = "server_metric_samples"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    server_id: Mapped[int] = mapped_column(
+        ForeignKey("servers.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+
+    cpu_percent: Mapped[float | None] = mapped_column(
+        Float,
+        nullable=True,
+    )
+
+    memory_usage_bytes: Mapped[int | None] = mapped_column(
+        BigInteger,
+        nullable=True,
+    )
+
+    memory_limit_bytes: Mapped[int | None] = mapped_column(
+        BigInteger,
+        nullable=True,
+    )
+
+    memory_percent: Mapped[float | None] = mapped_column(
+        Float,
+        nullable=True,
+    )
+
+    network_rx_bytes: Mapped[int | None] = mapped_column(
+        BigInteger,
+        nullable=True,
+    )
+
+    network_tx_bytes: Mapped[int | None] = mapped_column(
+        BigInteger,
+        nullable=True,
+    )
+
+    collected_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=utc_now,
+        index=True,
+        nullable=False,
+    )
+
+    server: Mapped["Server"] = relationship(
+        back_populates="metric_samples",
     )

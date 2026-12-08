@@ -89,12 +89,22 @@ describe("App", () => {
 
     render(<App />);
 
-    expect(
-      await screen.findByText(/CPU usage/)
-    ).toBeInTheDocument();
+const cpuLabel = await screen.findByText(
+  "Total CPU usage"
+);
 
-    expect(screen.getByText(/8\.1/)).toBeInTheDocument();
-    expect(screen.getByText(/12\.5/)).toBeInTheDocument();
+const cpuCard = cpuLabel.closest(".metric-card");
+
+expect(cpuCard).not.toBeNull();
+expect(cpuCard).toHaveTextContent("8.1");
+
+const memoryValue = screen.getByText("256.0 MB");
+const memoryCard = memoryValue.closest(".metric-card");
+
+expect(memoryCard).toHaveTextContent(
+  "12.5% of allocated memory"
+);
+
     expect(
   screen.getByText("256.0 MB"),
 ).toBeInTheDocument();
@@ -151,9 +161,11 @@ it("aggregates resource metrics across servers", async () => {
     await screen.findByText("Total CPU usage"),
   ).toBeInTheDocument();
 
-  expect(
-    screen.getByText("20.5%"),
-  ).toBeInTheDocument();
+  const cpuCard = screen
+    .getByText("Total CPU usage")
+    .closest(".metric-card");
+
+  expect(cpuCard).toHaveTextContent("20.5%");
 
   expect(
     screen.getByText("1.0 GB"),

@@ -693,3 +693,66 @@ textarea:focus-visible {
   color: rgba(226, 232, 240, 0.65);
   font-size: 0.8rem;
 }
+
+.metric-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.metric-chart {
+  padding: 1rem;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 0.75rem;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.metric-chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.metric-chart-header h4 {
+  margin: 0;
+  color: #e2e8f0;
+}
+
+.metric-chart-header strong {
+  color: #38bdf8;
+  font-size: 1.1rem;
+}
+
+.metric-chart-svg {
+  display: block;
+  width: 100%;
+  min-height: 180px;
+}
+
+.chart-axis {
+  stroke: rgba(148, 163, 184, 0.3);
+  stroke-width: 1;
+}
+
+.metric-chart-labels {
+  display: flex;
+  justify-content: space-between;
+  color: rgba(226, 232, 240, 0.55);
+  font-size: 0.75rem;
+}
+
+.empty-chart {
+  min-height: 180px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: rgba(226, 232, 240, 0.6);
+}
+
+@media (max-width: 700px) {
+  .metric-chart-grid {
+    grid-template-columns: 1fr;
+  }
+}
