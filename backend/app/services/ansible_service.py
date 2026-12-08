@@ -1,8 +1,10 @@
+import logging
 import subprocess
 from dataclasses import dataclass
 
 from ..config import settings
 
+logger = logging.getLogger(__name__)
 
 @dataclass
 class AnsibleResult:
@@ -60,6 +62,13 @@ def run_ansible(
             f"valheim_modifier={valheim_modifier}",
         ])
 
+    logger.info(
+        "Starting Ansible action=%s game=%s server=%s",
+        action,
+        game,
+        server_name,
+    )
+
     try:
         result = subprocess.run(
             command,
@@ -71,6 +80,14 @@ def run_ansible(
             shell=False,
         )
 
+        logger.info(
+            "Ansible completed action=%s game=%s server=%s return_code=%s",
+            action,
+            game,
+            server_name,
+            result.returncode,
+        )
+
     except subprocess.TimeoutExpired as error:
         return AnsibleResult(
             success=False,
@@ -79,12 +96,26 @@ def run_ansible(
             stderr="Ansible operation timed out.",
         )
 
+        logger.exception(
+            "Ansible timed out action=%s game=%s server=%s",
+            action,
+            game,
+            server_name,
+        )
+
     except OSError as error:
         return AnsibleResult(
             success=False,
             return_code=1,
             stdout="",
             stderr=f"Unable to start Ansible: {error}",
+        )
+
+        logger.exception(
+            "Unable to start Ansible action=%s game=%s server=%s",
+            action,
+            game,
+            server_name,
         )
 
     return AnsibleResult(

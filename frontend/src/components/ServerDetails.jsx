@@ -23,7 +23,7 @@ function formatUptime(seconds) {
   return `${minutes}m`;
 }
 
-function ServerDetails({ server, onBack, activeActions = {}, onAction = () => {}, onRemove = () => {}, }) {
+function ServerDetails({ server, onBack, activeActions = {}, onAction = () => {}, onRemove = () => {}, isAdmin = false, }) {
   function isActive(action) {
     return activeActions[
       `${server.server_name}-${action}`
@@ -133,49 +133,60 @@ function ServerDetails({ server, onBack, activeActions = {}, onAction = () => {}
           Back to servers
         </button>
         <div className="server-actions">
+  <button
+    className="secondary-button"
+    disabled={loading}
+    onClick={() =>
+      setRefreshKey((current) => current + 1)
+    }
+  >
+    {loading ? "Refreshing..." : "Refresh"}
+  </button>
 
-          <button
-            className="secondary-button"
-            disabled={loading}
-            onClick={() => setRefreshKey((current) => current + 1)}
-          >
-            {loading ? "Refreshing..." : "Refresh"}
-          </button>          
+  {isAdmin && (
+    <>
+      <button
+        className="secondary-button"
+        disabled={isActive("start")}
+        onClick={() => onAction("start", server)}
+      >
+        {isActive("start")
+          ? "Starting..."
+          : "Start"}
+      </button>
 
-          <button
-            className="secondary-button"
-            disabled={isActive("start")}
-            onClick={() => onAction("start", server)}
-          >
-            {isActive("start") ? "Starting..." : "Start"}
-          </button>
+      <button
+        className="secondary-button"
+        disabled={isActive("stop")}
+        onClick={() => onAction("stop", server)}
+      >
+        {isActive("stop")
+          ? "Stopping..."
+          : "Stop"}
+      </button>
 
-          <button
-            className="secondary-button"
-            disabled={isActive("stop")}
-            onClick={() => onAction("stop", server)}
-          >
-            {isActive("stop") ? "Stopping..." : "Stop"}
-          </button>
+      <button
+        className="secondary-button"
+        disabled={isActive("restart")}
+        onClick={() => onAction("restart", server)}
+      >
+        {isActive("restart")
+          ? "Restarting..."
+          : "Restart"}
+      </button>
 
-          <button
-            className="secondary-button"
-            disabled={isActive("restart")}
-            onClick={() => onAction("restart", server)}
-          >
-            {isActive("restart")
-              ? "Restarting..."
-              : "Restart"}
-          </button>
-
-          <button
-            className="secondary-button"
-            disabled={isActive("remove")}
-            onClick={() => onRemove(server)}
-          >
-            {isActive("remove") ? "Removing..." : "Remove"}
-          </button>
-        </div>
+      <button
+        className="secondary-button"
+        disabled={isActive("remove")}
+        onClick={() => onRemove(server)}
+      >
+        {isActive("remove")
+          ? "Removing..."
+          : "Remove"}
+      </button>
+    </>
+  )}
+</div>
       </div>
 
       <section className="dashboard-panel">

@@ -56,6 +56,7 @@ describe("ServerDetails", () => {
     render(
       <ServerDetails
         server={server}
+        isAdmin={true}
         onBack={vi.fn()}
         onAction={onAction}
       />

@@ -19,6 +19,7 @@ async function request(path, options = {}) {
         "Content-Type": "application/json",
         ...(options.headers || {}),
       },
+      credentials: "include",
       ...options,
     });
   } catch {
@@ -49,6 +50,26 @@ async function request(path, options = {}) {
 
 export function getHealth() {
   return request("/health");
+}
+
+export function login(username, password) {
+  return request("/auth/login", {
+    method: "POST",
+    body: JSON.stringify({
+      username,
+      password,
+    }),
+  });
+}
+
+export function getCurrentUser() {
+  return request("/auth/me");
+}
+
+export function logout() {
+  return request("/auth/logout", {
+    method: "POST",
+  });
 }
 
 export function listServers() {

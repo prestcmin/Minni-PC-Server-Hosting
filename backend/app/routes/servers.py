@@ -13,17 +13,26 @@ from ..repositories import player_repository
 from ..repositories.player_repository import record_player_seen
 from ..services.ansible_service import run_ansible
 from ..services.docker_service import reconcile_servers
-from ..services.docker_metrics_service import ( collect_container_metrics, )
+from ..services.docker_metrics_service import (collect_container_metrics)
+from ..services.auth_dependencies import (get_current_user,require_admin)
 
 router = APIRouter(
     prefix="/servers",
     tags=["servers"],
+    dependencies=[
+        Depends(get_current_user),
+    ],
 )
 
 def get_server_by_name(database: Session, server_name: str):
     return server_repository.get_by_name(database, server_name)
 
-@router.post("/{server_id}/players")
+@router.post("/{server_id}/players",
+    dependencies=[
+        Depends(require_admin),
+    ],
+)
+
 def record_player(
     server_id: str,
     request: PlayerSeenRequest,
@@ -414,7 +423,12 @@ def perform_server_action(
         "message": "Server action completed successfully.",
     }
 
-@router.post("/{server_id}/deploy")
+@router.post("/{server_id}/deploy",
+    dependencies=[
+        Depends(require_admin),
+    ],
+)
+
 def deploy_server(
     server_id: str,
     request: ServerRequest,
@@ -427,7 +441,12 @@ def deploy_server(
         database=database,
     )
 
-@router.post("/{server_id}/start")
+@router.post("/{server_id}/start",
+    dependencies=[
+        Depends(require_admin),
+    ],
+)
+
 def start_server(
     server_id: str,
     request: ServerRequest,
@@ -441,7 +460,12 @@ def start_server(
     )
 
 
-@router.post("/{server_id}/stop")
+@router.post("/{server_id}/stop",
+    dependencies=[
+        Depends(require_admin),
+    ],
+)
+
 def stop_server(
     server_id: str,
     request: ServerRequest,
@@ -455,7 +479,12 @@ def stop_server(
     )
 
 
-@router.post("/{server_id}/restart")
+@router.post("/{server_id}/restart",
+    dependencies=[
+        Depends(require_admin),
+    ],
+)
+
 def restart_server(
     server_id: str,
     request: ServerRequest,
@@ -468,7 +497,12 @@ def restart_server(
         database=database,
     )
 
-@router.delete("/{server_id}")
+@router.delete("/{server_id}",
+    dependencies=[
+        Depends(require_admin),
+    ],
+)
+
 def delete_server(
     server_id: str,
     database: Session = Depends(get_db),

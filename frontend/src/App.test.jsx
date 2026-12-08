@@ -1,10 +1,13 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
-import { getHealth, getServerMetrics, listServers, } from "./services/api";
+import { getCurrentUser, getHealth, getServerMetrics, listServers, } from "./services/api";
 import userEvent from "@testing-library/user-event";
 
 vi.mock("./services/api", () => ({
+  getCurrentUser: vi.fn(),
+  login: vi.fn(),
+  logout: vi.fn(),
   getHealth: vi.fn(),
   getServerMetrics: vi.fn(),
   listServers: vi.fn(),
@@ -22,6 +25,13 @@ describe("App", () => {
 
   it("loads and displays servers", async () => {
   const user = userEvent.setup();
+
+  getCurrentUser.mockResolvedValue({
+    id: 1,
+    username: "test-admin",
+    role: "admin",
+    is_active: true,
+  });
 
   getHealth.mockResolvedValue({
     status: "healthy",
@@ -49,11 +59,14 @@ describe("App", () => {
 
   render(<App />);
 
-  await user.click(
-    screen.getByRole("button", {
+  const serversButton = await screen.findByRole(
+    "button",
+    {
       name: "Servers",
-    })
+    },
   );
+
+  await user.click(serversButton);
 
   expect(
     await screen.findByText("minecraft-test")

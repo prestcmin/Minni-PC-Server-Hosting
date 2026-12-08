@@ -6,6 +6,7 @@
 - [Dashboard API contract](dashboard-api-contract.md)
 - [Dashboard testing](dashboard-testing.md)
 - [Dashboard operations](dashboard-operations.md)
+- [Deployment and operations](deployment.md)
 
 ## Project scope
 

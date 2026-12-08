@@ -270,7 +270,7 @@ function CreateServerForm({ onCreated }) {
 
       <div className="form-actions">
         <button
-          className="primary-button"
+          className="primary-button form-submit"
           type="submit"
           disabled={loading}
         >

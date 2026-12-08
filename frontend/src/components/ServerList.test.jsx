@@ -55,6 +55,45 @@ describe("ServerList", () => {
     expect(retryButton).toBeInTheDocument();
   });
 
+it("hides administrative actions for viewers", () => {
+  render(
+    <ServerList
+      servers={[
+        {
+          server_name: "minecraft-test",
+          game: "minecraft",
+          port_number: 25565,
+          status: "running",
+        },
+      ]}
+      isAdmin={false}
+      onOpen={vi.fn()}
+      onStart={vi.fn()}
+      onStop={vi.fn()}
+      onRestart={vi.fn()}
+      onRemove={vi.fn()}
+    />,
+  );
+
+  expect(
+    screen.getByRole("button", {
+      name: "Details",
+    }),
+  ).toBeInTheDocument();
+
+  expect(
+    screen.queryByRole("button", {
+      name: "Start",
+    }),
+  ).not.toBeInTheDocument();
+
+  expect(
+    screen.queryByRole("button", {
+      name: "Remove",
+    }),
+  ).not.toBeInTheDocument();
+});
+
   it("shows the empty state", () => {
     render(
       <ServerList
@@ -82,6 +121,7 @@ describe("ServerList", () => {
         ]}
         loading={false}
         error=""
+        isAdmin={true}
         onRefresh={vi.fn()}
         onOpen={onOpen}
         onStart={vi.fn()}
@@ -120,6 +160,7 @@ describe("ServerList", () => {
     render(
       <ServerList
         {...defaultProps}
+        isAdmin={true}
         onStart={onStart}
       />
     );
@@ -138,6 +179,7 @@ describe("ServerList", () => {
     render(
       <ServerList
         {...defaultProps}
+        isAdmin={true}
         onStop={onStop}
       />
     );
@@ -156,6 +198,7 @@ describe("ServerList", () => {
     render(
       <ServerList
         {...defaultProps}
+        isAdmin={true}
         onRestart={onRestart}
       />
     );
@@ -174,6 +217,7 @@ describe("ServerList", () => {
     render(
       <ServerList
         {...defaultProps}
+        isAdmin={true}
         onRemove={onRemove}
       />
     );
@@ -189,6 +233,7 @@ describe("ServerList", () => {
     render(
       <ServerList
         {...defaultProps}
+        isAdmin={true}
         activeActions={{
           "minecraft-test-start": true,
         }}

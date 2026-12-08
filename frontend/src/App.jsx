@@ -5,11 +5,12 @@ import "./App.css";
 import CreateServerForm from "./components/CreateServerForm";
 import ServerList from "./components/ServerList";
 import ServerDetails from "./components/ServerDetails";
+import LoginForm from "./components/LoginForm";
 
-import { getServerMetrics, listServers, removeServer, restartServer, startServer, stopServer, } from "./services/api";
+import { getCurrentUser, getServerMetrics, listServers, logout, removeServer, restartServer, startServer, stopServer, } from "./services/api";
 
 
-function Sidebar({ currentView, onNavigate }) {
+function Sidebar({ currentView, onNavigate, isAdmin, }) {
   return (
     <aside className="sidebar">
       <div className="brand">HOST</div>
@@ -29,12 +30,18 @@ function Sidebar({ currentView, onNavigate }) {
           Servers
         </button>
 
-        <button
-          className={currentView === "create" ? "nav-item active" : "nav-item"}
-          onClick={() => onNavigate("create")}
-        >
-          Create Server
-        </button>
+        {isAdmin && (
+  <button
+    className={
+      currentView === "create"
+        ? "nav-item active"
+        : "nav-item"
+    }
+    onClick={() => onNavigate("create")}
+  >
+    Create Server
+  </button>
+)}
 
         <button
           className={currentView === "settings" ? "nav-item active" : "nav-item"}
@@ -48,7 +55,7 @@ function Sidebar({ currentView, onNavigate }) {
 }
 
 
-function Dashboard({ servers, metricsByServer = {}, metricsLoading = false, onNavigate }) {
+function Dashboard({ servers, metricsByServer = {}, metricsLoading = false, onNavigate, isAdmin = false }) {
   const runningServers = servers.filter(
     (server) => server.status === "running",
   );
@@ -71,12 +78,14 @@ function Dashboard({ servers, metricsByServer = {}, metricsLoading = false, onNa
           </p>
         </div>
 
-        <button
-          className="primary-button"
-          onClick={() => onNavigate("create")}
-        >
-          + Create a new server
-        </button>
+        {isAdmin && (
+  <button
+    className="primary-button"
+    onClick={() => onNavigate("create")}
+  >
+    + Create a new server
+  </button>
+)}
       </div>
 
       <section className="summary-grid">
@@ -201,6 +210,10 @@ function App() {
   const [metricsByServer, setMetricsByServer] = useState({});
   const [metricsLoading, setMetricsLoading] = useState(false);
   const [selectedServer, setSelectedServer] = useState(null);
+  const [user, setUser] = useState(null);
+  const isAdmin = user?.role === "admin";
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState("");
 
   async function loadMetrics(serverList) {
     if (serverList.length === 0) {
@@ -238,17 +251,53 @@ function App() {
       setServers(result);
       await loadMetrics(result);
     } catch (requestError) {
+      if (requestError.status === 401) {
+        setUser(null);
+        return;
+      }
+
       setError(requestError.message);
     } finally {
       setLoading(false);
     }
   }
 
-
   useEffect(() => {
-    refreshServers();
+    let cancelled = false;
+
+    async function restoreSession() {
+      try {
+        const currentUser = await getCurrentUser();
+
+        if (!cancelled) {
+          setUser(currentUser);
+        }
+      } catch (requestError) {
+        if (
+          !cancelled &&
+          requestError.status !== 401
+        ) {
+          setAuthError(requestError.message);
+        }
+      } finally {
+        if (!cancelled) {
+          setAuthLoading(false);
+        }
+      }
+    }
+
+    restoreSession();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
+  useEffect(() => {
+    if (user) {
+      refreshServers();
+    }
+  }, [user]);
 
   async function performAction(server, actionFunction) {
     setError("");
@@ -322,28 +371,77 @@ function App() {
     setCurrentView("servers");
   }
 
+  async function handleLogout() {
+    try {
+      await logout();
+    } finally {
+      setUser(null);
+      setServers([]);
+      setSelectedServer(null);
+      setCurrentView("dashboard");
+    }
+  }
+
+  if (authLoading) {
+    return (
+      <main className="login-page">
+        <p className="loading-message">
+          Checking session...
+        </p>
+      </main>
+    );
+  }
+
+  if (!user) {
+    return (
+      <LoginForm
+        onLogin={(authenticatedUser) => {
+          setAuthError("");
+          setUser(authenticatedUser);
+        }}
+        initialError={authError}
+      />
+    );
+  }
 
   return (
     <div className="app-shell">
       <header className="topbar">
         <h1>Minni-PC Server Hosting</h1>
 
-        <span className="connection-status">
-          LAN backend connected
-        </span>
+<div className="topbar-actions">
+  <span className="connection-status">
+    Backend connected
+  </span>
+
+  <span className="user-label">
+    Signed in as {user.username}
+  </span>
+
+  <button
+    className="logout-button"
+    onClick={handleLogout}
+  >
+    Log out
+  </button>
+</div>
       </header>
 
       <div className="app-body">
         <Sidebar
           currentView={currentView}
           onNavigate={setCurrentView}
+          isAdmin={isAdmin}
         />
 
         <main className="main-content">
           {error && (
-            <p className="error-message">
-              {error}
-            </p>
+            <p
+  className="error-message"
+  role="alert"
+>
+  {error}
+</p>
           )}
 
           {currentView === "dashboard" && (
@@ -352,6 +450,7 @@ function App() {
               metricsByServer={metricsByServer}
               metricsLoading={metricsLoading}
               onNavigate={setCurrentView}
+              isAdmin={isAdmin}
             />
           )}
 
@@ -366,12 +465,14 @@ function App() {
                   </p>
                 </div>
 
-                <button
-                  className="primary-button"
-                  onClick={() => setCurrentView("create")}
-                >
-                  + New server
-                </button>
+                 {isAdmin && (
+  <button
+    className="primary-button"
+    onClick={() => setCurrentView("create")}
+  >
+    + New server
+  </button>
+)}
               </div>
 
               <section className="dashboard-panel">
@@ -392,6 +493,7 @@ function App() {
 		  error={error}
 		  onRefresh={refreshServers}
 		  activeActions={activeActions}
+                  isAdmin={isAdmin}
                   onOpen={(server) => {
                     setSelectedServer(server);
                     setCurrentView("details");
@@ -405,7 +507,7 @@ function App() {
             </>
           )}
 
-          {currentView === "create" && (
+          {currentView === "create" && isAdmin && (
             <>
               <div className="page-header">
                 <div>
@@ -436,6 +538,7 @@ function App() {
             <ServerDetails
               server={selectedServer}
               activeActions={activeActions}
+              isAdmin={isAdmin}
               onAction={handleAction}
               onRemove={handleRemove}
               onBack={() => setCurrentView("servers")}
