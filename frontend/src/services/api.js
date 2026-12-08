@@ -10,6 +10,30 @@ export class ApiError extends Error {
   }
 }
 
+function formatApiError(detail) {
+  if (Array.isArray(detail)) {
+    return detail
+      .map((item) => {
+        if (typeof item === "string") {
+          return item;
+        }
+
+        return item?.msg || "Invalid request.";
+      })
+      .join(" ");
+  }
+
+  if (typeof detail === "string") {
+    return detail;
+  }
+
+  if (detail?.message) {
+    return detail.message;
+  }
+
+  return null;
+}
+
 async function request(path, options = {}) {
   let response;
 
@@ -37,9 +61,12 @@ async function request(path, options = {}) {
   }
 
   if (!response.ok) {
+    const apiMessage = formatApiError(
+      data?.detail
+    );
+
     throw new ApiError(
-      data?.detail?.message ||
-        data?.detail ||
+      apiMessage ||
         `The backend returned HTTP ${response.status}.`,
       response.status
     );

@@ -26,7 +26,7 @@ class ServerRequest(BaseModel):
     server_name: str = Field(
         min_length=3,
         max_length=32,
-        pattern=r"^[a-zA-Z0-9_-]+$",
+        pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$",
     )
 
     port_number: int = Field(

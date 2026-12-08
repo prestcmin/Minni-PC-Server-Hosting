@@ -54,18 +54,81 @@ function Sidebar({ currentView, onNavigate, isAdmin, }) {
   );
 }
 
+function formatBytes(bytes) {
+  if (!bytes) {
+    return "0 B";
+  }
+
+  const units = [
+    "B",
+    "KB",
+    "MB",
+    "GB",
+    "TB",
+  ];
+
+  let value = bytes;
+  let unitIndex = 0;
+
+  while (
+    value >= 1024 &&
+    unitIndex < units.length - 1
+  ) {
+    value /= 1024;
+    unitIndex += 1;
+  }
+
+  return `${value.toFixed(1)} ${units[unitIndex]}`;
+}
 
 function Dashboard({ servers, metricsByServer = {}, metricsLoading = false, onNavigate, isAdmin = false }) {
   const runningServers = servers.filter(
     (server) => server.status === "running",
   );
   
-  const monitoredServer =
-  runningServers[0] || servers[0] || null;
+    const availableMetrics = servers
+    .map(
+      (server) =>
+        metricsByServer[server.server_name],
+    )
+    .filter(Boolean);
 
-  const monitoredMetrics = monitoredServer
-    ? metricsByServer[monitoredServer.server_name]
-    : null;
+  const totalCpuPercent = availableMetrics.reduce(
+    (total, metrics) =>
+      total + (metrics.cpu_percent || 0),
+    0,
+  );
+
+  const totalMemoryUsageBytes = availableMetrics.reduce(
+    (total, metrics) =>
+      total + (metrics.memory_usage_bytes || 0),
+    0,
+  );
+
+  const totalMemoryLimitBytes = availableMetrics.reduce(
+    (total, metrics) =>
+      total + (metrics.memory_limit_bytes || 0),
+    0,
+  );
+
+  const totalMemoryPercent =
+    totalMemoryLimitBytes > 0
+      ? (totalMemoryUsageBytes /
+          totalMemoryLimitBytes) *
+        100
+      : null;
+
+  const totalNetworkRxBytes = availableMetrics.reduce(
+    (total, metrics) =>
+      total + (metrics.network_rx_bytes || 0),
+    0,
+  );
+
+  const totalNetworkTxBytes = availableMetrics.reduce(
+    (total, metrics) =>
+      total + (metrics.network_tx_bytes || 0),
+    0,
+  );
 
   return (
     <>
@@ -109,47 +172,70 @@ function Dashboard({ servers, metricsByServer = {}, metricsLoading = false, onNa
         <div className="panel-header">
           <div>
             <h3>Resource usage</h3>
-            <p>{monitoredServer
-                 ? `Monitoring ${monitoredServer.server_name}.`
-                 : "Deploy a server to view live resource usage."}
-            </p>
+            <p>
+  {availableMetrics.length > 0
+    ? `Aggregated across ${availableMetrics.length} server${
+        availableMetrics.length === 1
+          ? ""
+          : "s"
+      }.`
+    : "Deploy a server to view live resource usage."}
+</p>
           </div>
 
           <span>Last 24 hours</span>
         </div>
 
         {metricsLoading ? (
-	  <p className="loading-message">
-   	    Loading live metrics...
-  	  </p>
-	) : monitoredMetrics ? (
-	  <div className="metric-grid">
-	    <article className="metric-card">
-	      <span>CPU usage : </span>
-	      <strong>
-	        {monitoredMetrics.cpu_percent?.toFixed(1) ?? "—"}%
-	      </strong>
-	    </article>
+  <p className="loading-message">
+    Loading live metrics...
+  </p>
+) : availableMetrics.length > 0 ? (
+  <div className="metric-grid">
+    <article className="metric-card">
+      <span>Total CPU usage</span>
 
-	    <article className="metric-card">
-	      <span>Memory usage : </span>
-	      <strong>
-	        {monitoredMetrics.memory_percent?.toFixed(1) ?? "—"}%
-	      </strong>
-	    </article>
+      <strong>
+        {totalCpuPercent.toFixed(1)}%
+      </strong>
+    </article>
 
-	    <article className="metric-card">
-	      <span>Uptime : </span>
-	      <strong>
-        	{monitoredMetrics.uptime_seconds ?? "—"}s
-      	      </strong>
-    	    </article>
- 	 </div>
-	) : (
-	  <p className="empty-state">
-	    Metrics are unavailable for this server.
-	  </p>
-	)}
+    <article className="metric-card">
+      <span>Total memory usage</span>
+
+      <strong>
+        {formatBytes(totalMemoryUsageBytes)}
+      </strong>
+
+      <small>
+        {totalMemoryPercent === null
+          ? "—"
+          : `${totalMemoryPercent.toFixed(1)}% of allocated memory`}
+      </small>
+    </article>
+
+    <article className="metric-card">
+      <span>Network traffic</span>
+
+      <strong>
+        {formatBytes(
+          totalNetworkRxBytes +
+            totalNetworkTxBytes,
+        )}
+      </strong>
+
+      <small>
+        ↓ {formatBytes(totalNetworkRxBytes)}
+        {" · "}
+        ↑ {formatBytes(totalNetworkTxBytes)}
+      </small>
+    </article>
+  </div>
+) : (
+  <p className="empty-state">
+    Metrics are unavailable for all servers.
+  </p>
+)}
       </section>
 
       <section className="dashboard-panel">

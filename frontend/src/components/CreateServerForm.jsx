@@ -8,6 +8,9 @@ const DEFAULT_PORTS = {
   valheim: 2456,
 };
 
+const SERVER_NAME_PATTERN =
+  /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 const initialForm = {
   game: "terraria",
   server_name: "",
@@ -75,6 +78,14 @@ function CreateServerForm({ onCreated }) {
       return;
     }
 
+    if (!SERVER_NAME_PATTERN.test(form.server_name)) {
+      setError(
+        "Server names must use lowercase letters, numbers, and hyphens only. " +
+        "They cannot start or end with a hyphen."
+      );
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -107,7 +118,9 @@ function CreateServerForm({ onCreated }) {
       </div>
 
       {error && (
-        <p className="error-message">
+        <p className="error-message"
+           role="alert"
+        >
           {error}
         </p>
       )}
@@ -131,8 +144,20 @@ function CreateServerForm({ onCreated }) {
             onChange={updateField}
             placeholder="terraria-01"
             pattern="[a-zA-Z0-9_-]+"
+            minLength="3"
+            maxLength="32"
+            title="Use lowercase letters, numbers, and hyphens only."
+            aria-describedby="server-name-help"
             required
           />
+
+	  <p
+	    id="server-name-help"
+	    className="field-help"
+	  >
+	    Use 3–32 lowercase letters, numbers, and hyphens.
+	  </p>
+
         </div>
 
         <div className="form-group">

@@ -94,6 +94,35 @@ describe("CreateServerForm", () => {
     expect(serverNameInput).toBeInTheDocument();
   });
 
+  it("rejects invalid server names before submitting", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <CreateServerForm
+        onCreated={vi.fn()}
+      />,
+    );
+
+    await user.type(
+      screen.getByLabelText("Server name"),
+      "Terraria Server",
+    );
+  
+    await user.click(
+      screen.getByRole("button", {
+        name: "Continue to configuration",
+      }),
+    );
+
+    expect(
+      await screen.findByText(
+        /lowercase letters, numbers, and hyphens only/i,
+      ),
+    ).toBeInTheDocument();
+
+    expect(deployServer).not.toHaveBeenCalled();
+  });
+
   it("shows a loading state while deploying", async () => {
     const user = userEvent.setup();
 	

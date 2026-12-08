@@ -657,3 +657,39 @@ textarea:focus-visible {
 .form-submit {
   margin-top: 1.25rem;
 }
+
+.field-help {
+  margin: 0.25rem 0 0;
+  color: rgba(226, 232, 240, 0.65);
+  font-size: 0.85rem;
+}
+
+.form-grid {
+  row-gap: 1.75rem;
+}
+
+.form-group {
+  position: relative;
+  align-content: start;
+}
+
+.field-help {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 0.35rem;
+  color: rgba(226, 232, 240, 0.65);
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+
+.form-actions {
+  margin-top: 0.5rem;
+}
+
+.metric-card small {
+  display: block;
+  margin-top: 0.5rem;
+  color: rgba(226, 232, 240, 0.65);
+  font-size: 0.8rem;
+}

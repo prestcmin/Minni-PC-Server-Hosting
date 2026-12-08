@@ -6,6 +6,28 @@ describe("API service", () => {
     vi.restoreAllMocks();
   });
 
+  it("formats FastAPI validation errors", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 422,
+        json: async () => ({
+          detail: [
+            {
+              type: "string_pattern_mismatch",
+              msg: "String should match pattern",
+            },
+          ],
+        }),
+      }),
+    );
+
+    await expect(listServers()).rejects.toThrow(
+      "String should match pattern",
+    );
+  });
+
   it("returns servers from a successful request", async () => {
     const servers = [
       {
