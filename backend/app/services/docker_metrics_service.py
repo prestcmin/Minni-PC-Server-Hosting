@@ -1,8 +1,8 @@
 import json
+import os
 import re
 import subprocess
-import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 def _run_docker(command: list[str]) -> str:
@@ -14,9 +14,7 @@ def _run_docker(command: list[str]) -> str:
     )
 
     if result.returncode != 0:
-        raise RuntimeError(
-            result.stderr.strip() or "Docker command failed."
-        )
+        raise RuntimeError(result.stderr.strip() or "Docker command failed.")
 
     return result.stdout.strip()
 
@@ -100,16 +98,14 @@ def _calculate_uptime(started_at: str) -> int | None:
         return None
 
     try:
-        started = datetime.fromisoformat(
-            started_at.replace("Z", "+00:00")
-        )
+        started = datetime.fromisoformat(started_at.replace("Z", "+00:00"))
     except ValueError:
         return None
 
     if started.tzinfo is None:
-        started = started.replace(tzinfo=timezone.utc)
+        started = started.replace(tzinfo=UTC)
 
-    uptime = datetime.now(timezone.utc) - started
+    uptime = datetime.now(UTC) - started
     return max(0, int(uptime.total_seconds()))
 
 
@@ -144,9 +140,7 @@ def collect_container_metrics(
     uptime_seconds = None
 
     if status == "running":
-        uptime_seconds = _calculate_uptime(
-            state.get("StartedAt", "")
-        )
+        uptime_seconds = _calculate_uptime(state.get("StartedAt", ""))
 
     metrics = {
         "status": status,
@@ -175,23 +169,15 @@ def collect_container_metrics(
 
     stats = json.loads(stats_output)
 
-    memory_usage, memory_limit = _parse_memory_usage(
-        stats.get("MemUsage", "")
-    )
-    network_rx, network_tx = _parse_network_usage(
-        stats.get("NetIO", "")
-    )
+    memory_usage, memory_limit = _parse_memory_usage(stats.get("MemUsage", ""))
+    network_rx, network_tx = _parse_network_usage(stats.get("NetIO", ""))
 
-    raw_cpu_percent = _parse_percentage(
-        stats.get("CPUPerc", "")
-    )
+    raw_cpu_percent = _parse_percentage(stats.get("CPUPerc", ""))
 
     host_cpu_count = os.cpu_count() or 1
 
     normalized_cpu_percent = (
-        raw_cpu_percent / host_cpu_count
-        if raw_cpu_percent is not None
-        else None
+        raw_cpu_percent / host_cpu_count if raw_cpu_percent is not None else None
     )
 
     metrics.update(
@@ -199,9 +185,7 @@ def collect_container_metrics(
             "cpu_percent": normalized_cpu_percent,
             "memory_usage_bytes": memory_usage,
             "memory_limit_bytes": memory_limit,
-            "memory_percent": _parse_percentage(
-                stats.get("MemPerc", "")
-            ),
+            "memory_percent": _parse_percentage(stats.get("MemPerc", "")),
             "network_rx_bytes": network_rx,
             "network_tx_bytes": network_tx,
         }
@@ -211,9 +195,7 @@ def collect_container_metrics(
             "cpu_percent": normalized_cpu_percent,
             "memory_usage_bytes": memory_usage,
             "memory_limit_bytes": memory_limit,
-            "memory_percent": _parse_percentage(
-                stats.get("MemPerc", "")
-            ),
+            "memory_percent": _parse_percentage(stats.get("MemPerc", "")),
             "network_rx_bytes": network_rx,
             "network_tx_bytes": network_tx,
         }

@@ -1,6 +1,5 @@
 from pwdlib import PasswordHash
 
-
 _password_hasher = PasswordHash.recommended()
 
 

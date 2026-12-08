@@ -1,10 +1,9 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from ..models.database import ServerMetricSample
-
 
 METRIC_RETENTION_HOURS = 12
 
@@ -12,14 +11,10 @@ METRIC_RETENTION_HOURS = 12
 def delete_expired_samples(
     database: Session,
 ) -> int:
-    cutoff = datetime.now(timezone.utc) - timedelta(
-        hours=METRIC_RETENTION_HOURS
-    )
+    cutoff = datetime.now(UTC) - timedelta(hours=METRIC_RETENTION_HOURS)
 
     result = database.execute(
-        delete(ServerMetricSample).where(
-            ServerMetricSample.collected_at < cutoff
-        )
+        delete(ServerMetricSample).where(ServerMetricSample.collected_at < cutoff)
     )
 
     return result.rowcount or 0
@@ -33,19 +28,11 @@ def create_sample(
     sample = ServerMetricSample(
         server_id=server_id,
         cpu_percent=metrics.get("cpu_percent"),
-        memory_usage_bytes=metrics.get(
-            "memory_usage_bytes"
-        ),
-        memory_limit_bytes=metrics.get(
-            "memory_limit_bytes"
-        ),
+        memory_usage_bytes=metrics.get("memory_usage_bytes"),
+        memory_limit_bytes=metrics.get("memory_limit_bytes"),
         memory_percent=metrics.get("memory_percent"),
-        network_rx_bytes=metrics.get(
-            "network_rx_bytes"
-        ),
-        network_tx_bytes=metrics.get(
-            "network_tx_bytes"
-        ),
+        network_rx_bytes=metrics.get("network_rx_bytes"),
+        network_tx_bytes=metrics.get("network_tx_bytes"),
     )
 
     database.add(sample)
@@ -67,12 +54,8 @@ def list_for_server(
     return list(
         database.scalars(
             select(ServerMetricSample)
-            .where(
-                ServerMetricSample.server_id == server_id
-            )
-            .order_by(
-                ServerMetricSample.collected_at.desc()
-            )
+            .where(ServerMetricSample.server_id == server_id)
+            .order_by(ServerMetricSample.collected_at.desc())
             .limit(limit)
         ).all()
     )

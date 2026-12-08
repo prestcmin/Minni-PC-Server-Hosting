@@ -8,17 +8,28 @@ import ServerDetails from "./components/ServerDetails";
 import LoginForm from "./components/LoginForm";
 import MetricHistoryChart from "./components/MetricHistoryChart";
 
-import { getCurrentUser, getServerMetricHistory, getServerMetrics, listServers, logout, removeServer, restartServer, startServer, stopServer, } from "./services/api";
+import {
+  getCurrentUser,
+  getServerMetricHistory,
+  getServerMetrics,
+  listServers,
+  logout,
+  removeServer,
+  restartServer,
+  startServer,
+  stopServer,
+} from "./services/api";
 
-
-function Sidebar({ currentView, onNavigate, isAdmin, }) {
+function Sidebar({ currentView, onNavigate, isAdmin }) {
   return (
     <aside className="sidebar">
       <div className="brand">HOST</div>
 
       <nav>
         <button
-          className={currentView === "dashboard" ? "nav-item active" : "nav-item"}
+          className={
+            currentView === "dashboard" ? "nav-item active" : "nav-item"
+          }
           onClick={() => onNavigate("dashboard")}
         >
           Dashboard
@@ -32,20 +43,20 @@ function Sidebar({ currentView, onNavigate, isAdmin, }) {
         </button>
 
         {isAdmin && (
-  <button
-    className={
-      currentView === "create"
-        ? "nav-item active"
-        : "nav-item"
-    }
-    onClick={() => onNavigate("create")}
-  >
-    Create Server
-  </button>
-)}
+          <button
+            className={
+              currentView === "create" ? "nav-item active" : "nav-item"
+            }
+            onClick={() => onNavigate("create")}
+          >
+            Create Server
+          </button>
+        )}
 
         <button
-          className={currentView === "settings" ? "nav-item active" : "nav-item"}
+          className={
+            currentView === "settings" ? "nav-item active" : "nav-item"
+          }
           onClick={() => onNavigate("settings")}
         >
           Settings
@@ -60,21 +71,12 @@ function formatBytes(bytes) {
     return "0 B";
   }
 
-  const units = [
-    "B",
-    "KB",
-    "MB",
-    "GB",
-    "TB",
-  ];
+  const units = ["B", "KB", "MB", "GB", "TB"];
 
   let value = bytes;
   let unitIndex = 0;
 
-  while (
-    value >= 1024 &&
-    unitIndex < units.length - 1
-  ) {
+  while (value >= 1024 && unitIndex < units.length - 1) {
     value /= 1024;
     unitIndex += 1;
   }
@@ -89,11 +91,7 @@ const EMPTY_METRIC_HISTORY = {
   memoryPercent: [],
 };
 
-function appendMetricHistory(
-  history,
-  serverList,
-  metricMap
-) {
+function appendMetricHistory(history, serverList, metricMap) {
   const availableMetrics = serverList
     .map((server) => metricMap[server.server_name])
     .filter(Boolean);
@@ -103,40 +101,33 @@ function appendMetricHistory(
   }
 
   const totalCpuPercent = availableMetrics.reduce(
-    (total, metrics) =>
-      total + (metrics.cpu_percent || 0),
-    0
+    (total, metrics) => total + (metrics.cpu_percent || 0),
+    0,
   );
 
   const totalMemoryUsageBytes = availableMetrics.reduce(
-    (total, metrics) =>
-      total + (metrics.memory_usage_bytes || 0),
-    0
+    (total, metrics) => total + (metrics.memory_usage_bytes || 0),
+    0,
   );
 
   const totalMemoryLimitBytes = availableMetrics.reduce(
-    (total, metrics) =>
-      total + (metrics.memory_limit_bytes || 0),
-    0
+    (total, metrics) => total + (metrics.memory_limit_bytes || 0),
+    0,
   );
 
   const totalMemoryPercent =
     totalMemoryLimitBytes > 0
-      ? (totalMemoryUsageBytes /
-          totalMemoryLimitBytes) *
-        100
+      ? (totalMemoryUsageBytes / totalMemoryLimitBytes) * 100
       : 0;
 
   return {
-    cpuPercent: [
-      ...history.cpuPercent,
-      totalCpuPercent,
-    ].slice(-METRIC_HISTORY_LIMIT),
+    cpuPercent: [...history.cpuPercent, totalCpuPercent].slice(
+      -METRIC_HISTORY_LIMIT,
+    ),
 
-    memoryPercent: [
-      ...history.memoryPercent,
-      totalMemoryPercent,
-    ].slice(-METRIC_HISTORY_LIMIT),
+    memoryPercent: [...history.memoryPercent, totalMemoryPercent].slice(
+      -METRIC_HISTORY_LIMIT,
+    ),
   };
 }
 
@@ -149,9 +140,7 @@ function aggregateSavedHistory(historyEntries) {
     return EMPTY_METRIC_HISTORY;
   }
 
-  const sampleCount = Math.max(
-    ...histories.map((samples) => samples.length)
-  );
+  const sampleCount = Math.max(...histories.map((samples) => samples.length));
 
   const cpuPercent = [];
   const memoryPercent = [];
@@ -166,27 +155,22 @@ function aggregateSavedHistory(historyEntries) {
     }
 
     const totalCpu = samplesAtIndex.reduce(
-      (total, sample) =>
-        total + (sample.cpu_percent || 0),
-      0
+      (total, sample) => total + (sample.cpu_percent || 0),
+      0,
     );
 
     const totalMemoryUsage = samplesAtIndex.reduce(
-      (total, sample) =>
-        total + (sample.memory_usage_bytes || 0),
-      0
+      (total, sample) => total + (sample.memory_usage_bytes || 0),
+      0,
     );
 
     const totalMemoryLimit = samplesAtIndex.reduce(
-      (total, sample) =>
-        total + (sample.memory_limit_bytes || 0),
-      0
+      (total, sample) => total + (sample.memory_limit_bytes || 0),
+      0,
     );
 
     const totalMemoryPercent =
-      totalMemoryLimit > 0
-        ? (totalMemoryUsage / totalMemoryLimit) * 100
-        : 0;
+      totalMemoryLimit > 0 ? (totalMemoryUsage / totalMemoryLimit) * 100 : 0;
 
     cpuPercent.push(totalCpu);
     memoryPercent.push(totalMemoryPercent);
@@ -194,58 +178,53 @@ function aggregateSavedHistory(historyEntries) {
 
   return {
     cpuPercent: cpuPercent.slice(-METRIC_HISTORY_LIMIT),
-    memoryPercent: memoryPercent.slice(
-      -METRIC_HISTORY_LIMIT
-    ),
+    memoryPercent: memoryPercent.slice(-METRIC_HISTORY_LIMIT),
   };
 }
 
-function Dashboard({ servers, metricsByServer = {}, metricsLoading = false, metricHistory = EMPTY_METRIC_HISTORY, onNavigate, isAdmin = false }) {
+function Dashboard({
+  servers,
+  metricsByServer = {},
+  metricsLoading = false,
+  metricHistory = EMPTY_METRIC_HISTORY,
+  onNavigate,
+  isAdmin = false,
+}) {
   const runningServers = servers.filter(
     (server) => server.status === "running",
   );
-  
-    const availableMetrics = servers
-    .map(
-      (server) =>
-        metricsByServer[server.server_name],
-    )
+
+  const availableMetrics = servers
+    .map((server) => metricsByServer[server.server_name])
     .filter(Boolean);
 
   const totalCpuPercent = availableMetrics.reduce(
-    (total, metrics) =>
-      total + (metrics.cpu_percent || 0),
+    (total, metrics) => total + (metrics.cpu_percent || 0),
     0,
   );
 
   const totalMemoryUsageBytes = availableMetrics.reduce(
-    (total, metrics) =>
-      total + (metrics.memory_usage_bytes || 0),
+    (total, metrics) => total + (metrics.memory_usage_bytes || 0),
     0,
   );
 
   const totalMemoryLimitBytes = availableMetrics.reduce(
-    (total, metrics) =>
-      total + (metrics.memory_limit_bytes || 0),
+    (total, metrics) => total + (metrics.memory_limit_bytes || 0),
     0,
   );
 
   const totalMemoryPercent =
     totalMemoryLimitBytes > 0
-      ? (totalMemoryUsageBytes /
-          totalMemoryLimitBytes) *
-        100
+      ? (totalMemoryUsageBytes / totalMemoryLimitBytes) * 100
       : null;
 
   const totalNetworkRxBytes = availableMetrics.reduce(
-    (total, metrics) =>
-      total + (metrics.network_rx_bytes || 0),
+    (total, metrics) => total + (metrics.network_rx_bytes || 0),
     0,
   );
 
   const totalNetworkTxBytes = availableMetrics.reduce(
-    (total, metrics) =>
-      total + (metrics.network_tx_bytes || 0),
+    (total, metrics) => total + (metrics.network_tx_bytes || 0),
     0,
   );
 
@@ -261,13 +240,13 @@ function Dashboard({ servers, metricsByServer = {}, metricsLoading = false, metr
         </div>
 
         {isAdmin && (
-  <button
-    className="primary-button"
-    onClick={() => onNavigate("create")}
-  >
-    + Create a new server
-  </button>
-)}
+          <button
+            className="primary-button"
+            onClick={() => onNavigate("create")}
+          >
+            + Create a new server
+          </button>
+        )}
       </div>
 
       <section className="summary-grid">
@@ -292,102 +271,86 @@ function Dashboard({ servers, metricsByServer = {}, metricsLoading = false, metr
           <div>
             <h3>Resource usage</h3>
             <p>
-  {availableMetrics.length > 0
-    ? `Aggregated across ${availableMetrics.length} server${
-        availableMetrics.length === 1
-          ? ""
-          : "s"
-      }.`
-    : "Deploy a server to view live resource usage."}
-</p>
+              {availableMetrics.length > 0
+                ? `Aggregated across ${availableMetrics.length} server${
+                    availableMetrics.length === 1 ? "" : "s"
+                  }.`
+                : "Deploy a server to view live resource usage."}
+            </p>
           </div>
 
           <span>Last 24 hours</span>
         </div>
 
         {metricsLoading ? (
-  <p className="loading-message">
-    Loading live metrics...
-  </p>
-) : availableMetrics.length > 0 ? (
-  <div className="metric-grid">
-    <article className="metric-card">
-      <span>Total CPU usage</span>
+          <p className="loading-message">Loading live metrics...</p>
+        ) : availableMetrics.length > 0 ? (
+          <div className="metric-grid">
+            <article className="metric-card">
+              <span>Total CPU usage</span>
 
-      <strong>
-        {totalCpuPercent.toFixed(1)}%
-      </strong>
-    </article>
+              <strong>{totalCpuPercent.toFixed(1)}%</strong>
+            </article>
 
-    <article className="metric-card">
-      <span>Total memory usage</span>
+            <article className="metric-card">
+              <span>Total memory usage</span>
 
-      <strong>
-        {formatBytes(totalMemoryUsageBytes)}
-      </strong>
+              <strong>{formatBytes(totalMemoryUsageBytes)}</strong>
 
-      <small>
-        {totalMemoryPercent === null
-          ? "—"
-          : `${totalMemoryPercent.toFixed(1)}% of allocated memory`}
-      </small>
-    </article>
+              <small>
+                {totalMemoryPercent === null
+                  ? "—"
+                  : `${totalMemoryPercent.toFixed(1)}% of allocated memory`}
+              </small>
+            </article>
 
-    <article className="metric-card">
-      <span>Network traffic</span>
+            <article className="metric-card">
+              <span>Network traffic</span>
 
-      <strong>
-        {formatBytes(
-          totalNetworkRxBytes +
-            totalNetworkTxBytes,
+              <strong>
+                {formatBytes(totalNetworkRxBytes + totalNetworkTxBytes)}
+              </strong>
+
+              <small>
+                ↓ {formatBytes(totalNetworkRxBytes)}
+                {" · "}↑ {formatBytes(totalNetworkTxBytes)}
+              </small>
+            </article>
+          </div>
+        ) : (
+          <p className="empty-state">
+            Metrics are unavailable for all servers.
+          </p>
         )}
-      </strong>
-
-      <small>
-        ↓ {formatBytes(totalNetworkRxBytes)}
-        {" · "}
-        ↑ {formatBytes(totalNetworkTxBytes)}
-      </small>
-    </article>
-  </div>
-) : (
-  <p className="empty-state">
-    Metrics are unavailable for all servers.
-  </p>
-)}
       </section>
 
-<section className="dashboard-panel">
-  <div className="panel-header">
-    <div>
-      <h3>Usage history</h3>
-      <p>
-        Recent aggregated resource measurements.
-      </p>
-    </div>
+      <section className="dashboard-panel">
+        <div className="panel-header">
+          <div>
+            <h3>Usage history</h3>
+            <p>Recent aggregated resource measurements.</p>
+          </div>
 
-    <span>
-      Last {METRIC_HISTORY_LIMIT} samples
-    </span>
-  </div>
+          <span>Last {METRIC_HISTORY_LIMIT} samples</span>
+        </div>
 
-  <div className="metric-chart-grid">
-    <MetricHistoryChart
-      title="CPU usage"
-      values={metricHistory.cpuPercent}
-      color="#38bdf8"
-      unit="%"
-    />
+        <div className="metric-chart-grid">
+          <MetricHistoryChart
+            title="CPU usage"
+            values={metricHistory.cpuPercent}
+            color="#38bdf8"
+            unit="%"
+          />
 
-    <MetricHistoryChart
-      title="Memory usage"
-      values={metricHistory.memoryPercent}
-      color="#a78bfa"
-      unit="%"
-      maxValue={100}
-    />
-  </div>
-</section>
+          <MetricHistoryChart
+            title="Memory usage"
+            values={metricHistory.memoryPercent}
+            color="#a78bfa"
+            unit="%"
+            maxValue={100}
+          />
+        </div>
+      </section>
 
       <section className="dashboard-panel">
         <div className="panel-header">
@@ -396,10 +359,7 @@ function Dashboard({ servers, metricsByServer = {}, metricsLoading = false, metr
             <p>Your most recently managed servers.</p>
           </div>
 
-          <button
-            className="text-button"
-            onClick={() => onNavigate("servers")}
-          >
+          <button className="text-button" onClick={() => onNavigate("servers")}>
             View all
           </button>
         </div>
@@ -437,7 +397,6 @@ function Dashboard({ servers, metricsByServer = {}, metricsLoading = false, metr
   );
 }
 
-
 function App() {
   const [currentView, setCurrentView] = useState("dashboard");
   const [servers, setServers] = useState([]);
@@ -453,29 +412,24 @@ function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [authError, setAuthError] = useState("");
 
-async function loadMetricHistory(serverList) {
-  if (serverList.length === 0) {
-    setMetricHistory(EMPTY_METRIC_HISTORY);
-    return;
+  async function loadMetricHistory(serverList) {
+    if (serverList.length === 0) {
+      setMetricHistory(EMPTY_METRIC_HISTORY);
+      return;
+    }
+
+    const historyEntries = await Promise.all(
+      serverList.map(async (server) => {
+        try {
+          return await getServerMetricHistory(server, METRIC_HISTORY_LIMIT);
+        } catch {
+          return null;
+        }
+      }),
+    );
+
+    setMetricHistory(aggregateSavedHistory(historyEntries));
   }
-
-  const historyEntries = await Promise.all(
-    serverList.map(async (server) => {
-      try {
-        return await getServerMetricHistory(
-          server,
-          METRIC_HISTORY_LIMIT
-        );
-      } catch {
-        return null;
-      }
-    })
-  );
-
-  setMetricHistory(
-    aggregateSavedHistory(historyEntries)
-  );
-}
 
   async function loadMetrics(serverList) {
     if (serverList.length === 0) {
@@ -494,23 +448,18 @@ async function loadMetricHistory(serverList) {
         } catch {
           return [server.server_name, null];
         }
-      })
+      }),
     );
 
-    const nextMetricsByServer =
-  Object.fromEntries(metricEntries);
+    const nextMetricsByServer = Object.fromEntries(metricEntries);
 
-setMetricsByServer(nextMetricsByServer);
+    setMetricsByServer(nextMetricsByServer);
 
-setMetricHistory((currentHistory) =>
-  appendMetricHistory(
-    currentHistory,
-    serverList,
-    nextMetricsByServer
-  )
-);
+    setMetricHistory((currentHistory) =>
+      appendMetricHistory(currentHistory, serverList, nextMetricsByServer),
+    );
 
-setMetricsLoading(false);
+    setMetricsLoading(false);
   }
 
   async function refreshServers() {
@@ -534,19 +483,19 @@ setMetricsLoading(false);
     }
   }
 
-useEffect(() => {
-  if (!user || servers.length === 0) {
-    return undefined;
-  }
+  useEffect(() => {
+    if (!user || servers.length === 0) {
+      return undefined;
+    }
 
-  const interval = window.setInterval(() => {
-    loadMetrics(servers);
-  }, 30000);
+    const interval = window.setInterval(() => {
+      loadMetrics(servers);
+    }, 30000);
 
-  return () => {
-    window.clearInterval(interval);
-  };
-}, [user, servers]);
+    return () => {
+      window.clearInterval(interval);
+    };
+  }, [user, servers]);
 
   useEffect(() => {
     let cancelled = false;
@@ -559,10 +508,7 @@ useEffect(() => {
           setUser(currentUser);
         }
       } catch (requestError) {
-        if (
-          !cancelled &&
-          requestError.status !== 401
-        ) {
+        if (!cancelled && requestError.status !== 401) {
           setAuthError(requestError.message);
         }
       } finally {
@@ -633,9 +579,7 @@ useEffect(() => {
   }
 
   async function handleRemove(server) {
-    const confirmed = window.confirm(
-      `Remove ${server.server_name}?`,
-    );
+    const confirmed = window.confirm(`Remove ${server.server_name}?`);
 
     if (!confirmed) {
       return;
@@ -643,7 +587,6 @@ useEffect(() => {
 
     await performAction(server, removeServer);
   }
-
 
   function handleCreated(server) {
     setServers((current) => [
@@ -671,9 +614,7 @@ useEffect(() => {
   if (authLoading) {
     return (
       <main className="login-page">
-        <p className="loading-message">
-          Checking session...
-        </p>
+        <p className="loading-message">Checking session...</p>
       </main>
     );
   }
@@ -695,22 +636,15 @@ useEffect(() => {
       <header className="topbar">
         <h1>Minni-PC Server Hosting</h1>
 
-<div className="topbar-actions">
-  <span className="connection-status">
-    Backend connected
-  </span>
+        <div className="topbar-actions">
+          <span className="connection-status">Backend connected</span>
 
-  <span className="user-label">
-    Signed in as {user.username}
-  </span>
+          <span className="user-label">Signed in as {user.username}</span>
 
-  <button
-    className="logout-button"
-    onClick={handleLogout}
-  >
-    Log out
-  </button>
-</div>
+          <button className="logout-button" onClick={handleLogout}>
+            Log out
+          </button>
+        </div>
       </header>
 
       <div className="app-body">
@@ -722,12 +656,9 @@ useEffect(() => {
 
         <main className="main-content">
           {error && (
-            <p
-  className="error-message"
-  role="alert"
->
-  {error}
-</p>
+            <p className="error-message" role="alert">
+              {error}
+            </p>
           )}
 
           {currentView === "dashboard" && (
@@ -747,49 +678,44 @@ useEffect(() => {
                 <div>
                   <p className="eyebrow">SERVER MANAGEMENT</p>
                   <h2>Select a server</h2>
-                  <p className="page-description">
-                    Choose a server to manage.
-                  </p>
+                  <p className="page-description">Choose a server to manage.</p>
                 </div>
 
-                 {isAdmin && (
-  <button
-    className="primary-button"
-    onClick={() => setCurrentView("create")}
-  >
-    + New server
-  </button>
-)}
+                {isAdmin && (
+                  <button
+                    className="primary-button"
+                    onClick={() => setCurrentView("create")}
+                  >
+                    + New server
+                  </button>
+                )}
               </div>
 
               <section className="dashboard-panel">
                 <div className="panel-header">
                   <h3>Available servers</h3>
 
-                  <button
-                    className="text-button"
-                    onClick={refreshServers}
-                  >
+                  <button className="text-button" onClick={refreshServers}>
                     Refresh
                   </button>
                 </div>
 
-		<ServerList
-		  servers={servers}
-		  loading={loading}
-		  error={error}
-		  onRefresh={refreshServers}
-		  activeActions={activeActions}
+                <ServerList
+                  servers={servers}
+                  loading={loading}
+                  error={error}
+                  onRefresh={refreshServers}
+                  activeActions={activeActions}
                   isAdmin={isAdmin}
                   onOpen={(server) => {
                     setSelectedServer(server);
                     setCurrentView("details");
                   }}
-		  onStart={(server) => handleAction("start", server)}
-		  onStop={(server) => handleAction("stop", server)}
-		  onRestart={(server) => handleAction("restart", server)}
-		  onRemove={(server) => handleAction("remove", server)}
-		/>
+                  onStart={(server) => handleAction("start", server)}
+                  onStop={(server) => handleAction("stop", server)}
+                  onRestart={(server) => handleAction("restart", server)}
+                  onRemove={(server) => handleAction("remove", server)}
+                />
               </section>
             </>
           )}
@@ -800,9 +726,7 @@ useEffect(() => {
                 <div>
                   <p className="eyebrow">SERVER SETUP</p>
                   <h2>Create a server</h2>
-                  <p className="page-description">
-                    Step 1 of 2
-                  </p>
+                  <p className="page-description">Step 1 of 2</p>
                 </div>
 
                 <button
@@ -814,10 +738,10 @@ useEffect(() => {
               </div>
 
               <CreateServerForm
- 		 onCreated={() => {
-  		  refreshServers();
- 		 }}
-		/>
+                onCreated={() => {
+                  refreshServers();
+                }}
+              />
             </>
           )}
 

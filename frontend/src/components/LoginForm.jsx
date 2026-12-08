@@ -2,10 +2,7 @@ import { useState } from "react";
 
 import { login } from "../services/api";
 
-function LoginForm({
-  onLogin,
-  initialError = "",
-}) {
+function LoginForm({ onLogin, initialError = "" }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(initialError);
@@ -18,10 +15,7 @@ function LoginForm({
     setSubmitting(true);
 
     try {
-      const result = await login(
-        username,
-        password,
-      );
+      const result = await login(username, password);
 
       onLogin(result.user);
     } catch (requestError) {
@@ -38,32 +32,22 @@ function LoginForm({
 
         <h1>Sign in</h1>
 
-        <p className="page-description">
-          Sign in to manage your game servers.
-        </p>
+        <p className="page-description">Sign in to manage your game servers.</p>
 
         {error && (
-          <p
-  className="error-message"
-  role="alert"
->
-  {error}
-</p>
+          <p className="error-message" role="alert">
+            {error}
+          </p>
         )}
 
-        <form
-          className="login-form"
-          onSubmit={handleSubmit}
-        >
+        <form className="login-form" onSubmit={handleSubmit}>
           <label className="form-group">
             <span>Username</span>
 
             <input
               type="text"
               value={username}
-              onChange={(event) =>
-                setUsername(event.target.value)
-              }
+              onChange={(event) => setUsername(event.target.value)}
               autoComplete="username"
               required
             />
@@ -75,9 +59,7 @@ function LoginForm({
             <input
               type="password"
               value={password}
-              onChange={(event) =>
-                setPassword(event.target.value)
-              }
+              onChange={(event) => setPassword(event.target.value)}
               autoComplete="current-password"
               required
             />

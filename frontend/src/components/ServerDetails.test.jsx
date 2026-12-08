@@ -59,7 +59,7 @@ describe("ServerDetails", () => {
         isAdmin={true}
         onBack={vi.fn()}
         onAction={onAction}
-      />
+      />,
     );
 
     await screen.findByText("terraria-world-test");
@@ -67,13 +67,10 @@ describe("ServerDetails", () => {
     await user.click(
       screen.getByRole("button", {
         name: "Restart",
-      })
+      }),
     );
 
-    expect(onAction).toHaveBeenCalledWith(
-      "restart",
-      server
-    );
+    expect(onAction).toHaveBeenCalledWith("restart", server);
   });
 
   it("shows empty states when optional data is unavailable", async () => {
@@ -103,26 +100,18 @@ describe("ServerDetails", () => {
           status: "stopped",
         }}
         onBack={vi.fn()}
-      />
+      />,
     );
 
-    expect(
-      await screen.findByText("No world information")
-    ).toBeInTheDocument();
+    expect(await screen.findByText("No world information")).toBeInTheDocument();
 
-    expect(
-      screen.getByText("No players recorded")
-    ).toBeInTheDocument();
+    expect(screen.getByText("No players recorded")).toBeInTheDocument();
 
-    expect(
-      screen.getByText("No recent activity")
-    ).toBeInTheDocument();
+    expect(screen.getByText("No recent activity")).toBeInTheDocument();
   });
 
   it("shows an error when details cannot be loaded", async () => {
-    getServerMetrics.mockRejectedValue(
-      new Error("Metrics unavailable")
-    );
+    getServerMetrics.mockRejectedValue(new Error("Metrics unavailable"));
 
     getServerPlayers.mockResolvedValue({
       players: [],
@@ -136,51 +125,31 @@ describe("ServerDetails", () => {
       world: null,
     });
 
-    render(
-      <ServerDetails
-        server={server}
-        onBack={vi.fn()}
-      />
-    );
+    render(<ServerDetails server={server} onBack={vi.fn()} />);
 
-    expect(
-      await screen.findByText("Metrics unavailable")
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Metrics unavailable")).toBeInTheDocument();
 
     expect(
       screen.getByRole("button", {
         name: "Back to servers",
-      })
+      }),
     ).toBeInTheDocument();
   });
 
   it("shows loading state while details are requested", () => {
-    getServerMetrics.mockReturnValue(
-      new Promise(() => {})
-    );
+    getServerMetrics.mockReturnValue(new Promise(() => {}));
 
-    getServerPlayers.mockReturnValue(
-      new Promise(() => {})
-    );
+    getServerPlayers.mockReturnValue(new Promise(() => {}));
 
-    getServerEvents.mockReturnValue(
-      new Promise(() => {})
-    );
+    getServerEvents.mockReturnValue(new Promise(() => {}));
 
     getServerWorld.mockResolvedValue({
       world: null,
     });
 
-    render(
-      <ServerDetails
-        server={server}
-        onBack={vi.fn()}
-      />
-    );
+    render(<ServerDetails server={server} onBack={vi.fn()} />);
 
-    expect(
-      screen.getByText("Loading server details...")
-    ).toBeInTheDocument();
+    expect(screen.getByText("Loading server details...")).toBeInTheDocument();
   });
 
   it("displays server metrics, players, and events", async () => {
@@ -230,46 +199,24 @@ describe("ServerDetails", () => {
       },
     });
 
-    render(
-      <ServerDetails
-        server={server}
-        onBack={vi.fn()}
-      />
-    );
+    render(<ServerDetails server={server} onBack={vi.fn()} />);
+
+    expect(await screen.findByText("terraria-world-test")).toBeInTheDocument();
+
+    expect(screen.getByText(/8\.1/)).toBeInTheDocument();
+
+    expect(screen.getByText(/12\.5/)).toBeInTheDocument();
+
+    expect(screen.getByText("1h 0m")).toBeInTheDocument();
+
+    expect(screen.getByText("TestPlayer")).toBeInTheDocument();
 
     expect(
-      await screen.findByText("terraria-world-test")
+      await screen.findByText("restart action completed successfully."),
     ).toBeInTheDocument();
 
-    expect(
-      screen.getByText(/8\.1/)
-    ).toBeInTheDocument();
+    expect(screen.getByText("expert-world")).toBeInTheDocument();
 
-    expect(
-      screen.getByText(/12\.5/)
-    ).toBeInTheDocument();
-
-    expect(
-      screen.getByText("1h 0m")
-    ).toBeInTheDocument();
-
-    expect(
-      screen.getByText("TestPlayer")
-    ).toBeInTheDocument();
-
-    expect(
-      await screen.findByText(
-        "restart action completed successfully."
-      )
-    ).toBeInTheDocument();
-
-    expect(
-      screen.getByText("expert-world")
-    ).toBeInTheDocument();
-
-    expect(
-      screen.getByText("expert")
-    ).toBeInTheDocument();  
-
+    expect(screen.getByText("expert")).toBeInTheDocument();
   });
 });

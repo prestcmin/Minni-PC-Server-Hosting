@@ -1,8 +1,7 @@
 import argparse
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATABASE_PATH = PROJECT_ROOT / "backend" / "servers.db"
@@ -51,17 +50,11 @@ def main() -> None:
         raise SystemExit(f"Backup does not exist: {backup_path}")
 
     if target_path == DATABASE_PATH and not args.confirm:
-        raise SystemExit(
-            "Refusing to replace the live database without --confirm."
-        )
+        raise SystemExit("Refusing to replace the live database without --confirm.")
 
     if target_path == DATABASE_PATH and target_path.exists():
-        timestamp = datetime.now(timezone.utc).strftime(
-            "%Y%m%dT%H%M%SZ"
-        )
-        safety_backup = (
-            BACKUP_DIRECTORY / f"pre-restore-{timestamp}.db"
-        )
+        timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+        safety_backup = BACKUP_DIRECTORY / f"pre-restore-{timestamp}.db"
         copy_database(target_path, safety_backup)
         print(f"Safety backup created: {safety_backup}")
 

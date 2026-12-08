@@ -5,9 +5,7 @@ from ..models.database import Server
 
 
 def get_by_name(database: Session, server_name: str) -> Server | None:
-    return database.scalar(
-        select(Server).where(Server.server_name == server_name)
-    )
+    return database.scalar(select(Server).where(Server.server_name == server_name))
 
 
 def get_by_id(database: Session, server_id: int) -> Server | None:
@@ -16,9 +14,7 @@ def get_by_id(database: Session, server_id: int) -> Server | None:
 
 def list_all(database: Session) -> list[Server]:
     return list(
-        database.scalars(
-            select(Server).order_by(Server.created_at.desc())
-        ).all()
+        database.scalars(select(Server).order_by(Server.created_at.desc())).all()
     )
 
 

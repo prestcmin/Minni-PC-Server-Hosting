@@ -1,15 +1,6 @@
-import {
-  render,
-  screen,
-} from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import LoginForm from "./LoginForm";
 import { login } from "../services/api";
@@ -39,15 +30,9 @@ describe("LoginForm", () => {
 
     render(<LoginForm onLogin={onLogin} />);
 
-    await user.type(
-      screen.getByLabelText("Username"),
-      "preston",
-    );
+    await user.type(screen.getByLabelText("Username"), "preston");
 
-    await user.type(
-      screen.getByLabelText("Password"),
-      "correct-password",
-    );
+    await user.type(screen.getByLabelText("Password"), "correct-password");
 
     await user.click(
       screen.getByRole("button", {
@@ -55,10 +40,7 @@ describe("LoginForm", () => {
       }),
     );
 
-    expect(login).toHaveBeenCalledWith(
-      "preston",
-      "correct-password",
-    );
+    expect(login).toHaveBeenCalledWith("preston", "correct-password");
 
     expect(onLogin).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -72,21 +54,13 @@ describe("LoginForm", () => {
     const user = userEvent.setup();
     const onLogin = vi.fn();
 
-    login.mockRejectedValue(
-      new Error("Invalid username or password."),
-    );
+    login.mockRejectedValue(new Error("Invalid username or password."));
 
     render(<LoginForm onLogin={onLogin} />);
 
-    await user.type(
-      screen.getByLabelText("Username"),
-      "preston",
-    );
+    await user.type(screen.getByLabelText("Username"), "preston");
 
-    await user.type(
-      screen.getByLabelText("Password"),
-      "wrong-password",
-    );
+    await user.type(screen.getByLabelText("Password"), "wrong-password");
 
     await user.click(
       screen.getByRole("button", {
@@ -95,9 +69,7 @@ describe("LoginForm", () => {
     );
 
     expect(
-      await screen.findByText(
-        "Invalid username or password.",
-      ),
+      await screen.findByText("Invalid username or password."),
     ).toBeInTheDocument();
 
     expect(onLogin).not.toHaveBeenCalled();

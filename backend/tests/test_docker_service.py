@@ -44,10 +44,7 @@ def test_missing_container_is_detected(monkeypatch):
         lambda *args, **kwargs: FakeResult(),
     )
 
-    assert (
-        docker_service.get_container_state("missing-container")
-        == "missing"
-    )
+    assert docker_service.get_container_state("missing-container") == "missing"
 
 
 def test_reconcile_marks_missing_container(monkeypatch):

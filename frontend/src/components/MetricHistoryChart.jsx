@@ -10,7 +10,7 @@ function MetricHistoryChart({
   const padding = 28;
 
   const numericValues = values.filter(
-    (value) => typeof value === "number" && Number.isFinite(value)
+    (value) => typeof value === "number" && Number.isFinite(value),
   );
 
   if (numericValues.length === 0) {
@@ -22,8 +22,7 @@ function MetricHistoryChart({
     );
   }
 
-  const highestValue =
-    maxValue ?? Math.max(...numericValues, 1);
+  const highestValue = maxValue ?? Math.max(...numericValues, 1);
 
   const chartWidth = width - padding * 2;
   const chartHeight = height - padding * 2;
@@ -31,22 +30,18 @@ function MetricHistoryChart({
   const points = numericValues
     .map((value, index) => {
       const x =
-        padding +
-        (index / Math.max(numericValues.length - 1, 1)) *
-          chartWidth;
+        padding + (index / Math.max(numericValues.length - 1, 1)) * chartWidth;
 
       const y =
         height -
         padding -
-        (Math.min(value, highestValue) / highestValue) *
-          chartHeight;
+        (Math.min(value, highestValue) / highestValue) * chartHeight;
 
       return `${x},${y}`;
     })
     .join(" ");
 
-  const latestValue =
-    numericValues[numericValues.length - 1];
+  const latestValue = numericValues[numericValues.length - 1];
 
   return (
     <section className="metric-chart">

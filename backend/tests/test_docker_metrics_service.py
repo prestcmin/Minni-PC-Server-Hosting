@@ -34,11 +34,7 @@ def test_collect_running_container_metrics(monkeypatch):
         fake_run_docker,
     )
 
-    metrics = (
-        docker_metrics_service.collect_container_metrics(
-            "test-container"
-        )
-    )
+    metrics = docker_metrics_service.collect_container_metrics("test-container")
 
     assert metrics["status"] == "running"
     assert metrics["uptime_seconds"] is not None
@@ -60,11 +56,7 @@ def test_collect_missing_container_metrics(monkeypatch):
         fake_run_docker,
     )
 
-    metrics = (
-        docker_metrics_service.collect_container_metrics(
-            "missing-container"
-        )
-    )
+    metrics = docker_metrics_service.collect_container_metrics("missing-container")
 
     assert metrics == {
         "status": "missing",

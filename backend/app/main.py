@@ -1,16 +1,14 @@
 import logging
+import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-
-import time
-from fastapi import Request
 
 from .config import settings
 from .database_setup import initialize_database
-from .routes.servers import router as server_router
 from .routes.auth import router as auth_router
+from .routes.servers import router as server_router
 
 logging.basicConfig(
     level=logging.INFO,
@@ -18,6 +16,7 @@ logging.basicConfig(
 )
 
 logger = logging.getLogger(__name__)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -51,14 +50,11 @@ def health_check():
         "status": "healthy",
     }
 
+
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
     start_time = time.perf_counter()
-    client_host = (
-        request.client.host
-        if request.client
-        else "unknown"
-    )
+    client_host = request.client.host if request.client else "unknown"
 
     logger.info(
         "Request started method=%s path=%s client=%s",

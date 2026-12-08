@@ -48,7 +48,7 @@ async function request(path, options = {}) {
     });
   } catch {
     throw new ApiError(
-      "The backend could not be reached. Check that it is running and accessible."
+      "The backend could not be reached. Check that it is running and accessible.",
     );
   }
 
@@ -61,27 +61,21 @@ async function request(path, options = {}) {
   }
 
   if (!response.ok) {
-    const apiMessage = formatApiError(
-      data?.detail
-    );
+    const apiMessage = formatApiError(data?.detail);
 
     throw new ApiError(
-      apiMessage ||
-        `The backend returned HTTP ${response.status}.`,
-      response.status
+      apiMessage || `The backend returned HTTP ${response.status}.`,
+      response.status,
     );
   }
 
   return data;
 }
 
-export function getServerMetricHistory(
-  server,
-  limit = 30,
-) {
+export function getServerMetricHistory(server, limit = 30) {
   return request(
     `/servers/${encodeURIComponent(
-      server.server_name
+      server.server_name,
     )}/metrics/history?limit=${limit}`,
   );
 }
@@ -128,90 +122,61 @@ function serverActionPayload(server, action) {
 }
 
 export function getServerMetrics(server) {
-  return request(
-    `/servers/${encodeURIComponent(server.server_name)}/metrics`
-  );
+  return request(`/servers/${encodeURIComponent(server.server_name)}/metrics`);
 }
 
 export function getServerPlayers(server) {
-  return request(
-    `/servers/${encodeURIComponent(server.server_name)}/players`
-  );
+  return request(`/servers/${encodeURIComponent(server.server_name)}/players`);
 }
 
 export function getServerEvents(server) {
-  return request(
-    `/servers/${encodeURIComponent(server.server_name)}/events`
-  );
+  return request(`/servers/${encodeURIComponent(server.server_name)}/events`);
 }
 
 export function getServerWorld(server) {
-  return request(
-    `/servers/${encodeURIComponent(server.server_name)}/world`
-  );
+  return request(`/servers/${encodeURIComponent(server.server_name)}/world`);
 }
 
 export function deployServer(server) {
-  return request(
-    `/servers/${server.server_name}/deploy`,
-    {
-      method: "POST",
-      body: JSON.stringify({
-        game: server.game,
-        action: "deploy",
-        server_name: server.server_name,
-        port_number: server.port_number,
-        world_name: server.world_name,
-        world_size: server.world_size,
-        difficulty: server.difficulty,
-        valheim_modifier: server.valheim_modifier,
-      }),
-    },
-  );
+  return request(`/servers/${server.server_name}/deploy`, {
+    method: "POST",
+    body: JSON.stringify({
+      game: server.game,
+      action: "deploy",
+      server_name: server.server_name,
+      port_number: server.port_number,
+      world_name: server.world_name,
+      world_size: server.world_size,
+      difficulty: server.difficulty,
+      valheim_modifier: server.valheim_modifier,
+    }),
+  });
 }
 
 export function startServer(server) {
-  return request(
-    `/servers/${server.server_name}/start`,
-    {
-      method: "POST",
-      body: JSON.stringify(
-        serverActionPayload(server, "start")
-      ),
-    },
-  );
+  return request(`/servers/${server.server_name}/start`, {
+    method: "POST",
+    body: JSON.stringify(serverActionPayload(server, "start")),
+  });
 }
 
 export function stopServer(server) {
-  return request(
-    `/servers/${server.server_name}/stop`,
-    {
-      method: "POST",
-      body: JSON.stringify(
-        serverActionPayload(server, "stop")
-      ),
-    },
-  );
+  return request(`/servers/${server.server_name}/stop`, {
+    method: "POST",
+    body: JSON.stringify(serverActionPayload(server, "stop")),
+  });
 }
 
 export function restartServer(server) {
-  return request(
-    `/servers/${server.server_name}/restart`,
-    {
-      method: "POST",
-      body: JSON.stringify(
-        serverActionPayload(server, "restart")
-      ),
-    },
-  );
+  return request(`/servers/${server.server_name}/restart`, {
+    method: "POST",
+    body: JSON.stringify(serverActionPayload(server, "restart")),
+  });
 }
 
 export function removeServer(server) {
-  return request(
-    `/servers/${server.server_name}`,
-    {
-      method: "DELETE",
-      body: JSON.stringify(server),
-    },
-  );
+  return request(`/servers/${server.server_name}`, {
+    method: "DELETE",
+    body: JSON.stringify(server),
+  });
 }

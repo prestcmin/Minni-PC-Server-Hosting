@@ -8,8 +8,7 @@ const DEFAULT_PORTS = {
   valheim: 2456,
 };
 
-const SERVER_NAME_PATTERN =
-  /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SERVER_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const initialForm = {
   game: "terraria",
@@ -21,13 +20,11 @@ const initialForm = {
   valheim_modifier: "normal",
 };
 
-
 function CreateServerForm({ onCreated }) {
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-
 
   function updateField(event) {
     const { name, value } = event.target;
@@ -35,37 +32,27 @@ function CreateServerForm({ onCreated }) {
     setForm((current) => ({
       ...current,
       [name]:
-        name === "port_number" || name === "world_size"
-          ? Number(value)
-          : value,
+        name === "port_number" || name === "world_size" ? Number(value) : value,
     }));
   }
 
-
   function updateGame(event) {
-  const game = event.target.value;
+    const game = event.target.value;
 
-  setForm((current) => ({
-    ...current,
-    game,
-    port_number: DEFAULT_PORTS[game],
-    difficulty:
-      game === "terraria"
-        ? "classic"
-        : game === "minecraft"
-          ? "normal"
-          : "normal",
-    world_size:
-      game === "terraria"
-        ? 2
-        : undefined,
-    valheim_modifier:
-      game === "valheim"
-        ? "normal"
-        : undefined,
-  }));
-}
-
+    setForm((current) => ({
+      ...current,
+      game,
+      port_number: DEFAULT_PORTS[game],
+      difficulty:
+        game === "terraria"
+          ? "classic"
+          : game === "minecraft"
+            ? "normal"
+            : "normal",
+      world_size: game === "terraria" ? 2 : undefined,
+      valheim_modifier: game === "valheim" ? "normal" : undefined,
+    }));
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -81,7 +68,7 @@ function CreateServerForm({ onCreated }) {
     if (!SERVER_NAME_PATTERN.test(form.server_name)) {
       setError(
         "Server names must use lowercase letters, numbers, and hyphens only. " +
-        "They cannot start or end with a hyphen."
+          "They cannot start or end with a hyphen.",
       );
       return;
     }
@@ -106,10 +93,8 @@ function CreateServerForm({ onCreated }) {
     }
   }
 
-
   return (
-    <form
-  className="form-panel" onSubmit={handleSubmit} noValidate>
+    <form className="form-panel" onSubmit={handleSubmit} noValidate>
       <div className="panel-header">
         <div>
           <h3>Create a server</h3>
@@ -118,24 +103,16 @@ function CreateServerForm({ onCreated }) {
       </div>
 
       {error && (
-        <p className="error-message"
-           role="alert"
-        >
+        <p className="error-message" role="alert">
           {error}
         </p>
       )}
 
-      {success && (
-        <p className="loading">
-          {success}
-        </p>
-      )}
+      {success && <p className="loading">{success}</p>}
 
       <div className="form-grid">
         <div className="form-group">
-          <label htmlFor="server_name">
-            Server name
-          </label>
+          <label htmlFor="server_name">Server name</label>
 
           <input
             id="server_name"
@@ -151,26 +128,15 @@ function CreateServerForm({ onCreated }) {
             required
           />
 
-	  <p
-	    id="server-name-help"
-	    className="field-help"
-	  >
-	    Use 3–32 lowercase letters, numbers, and hyphens.
-	  </p>
-
+          <p id="server-name-help" className="field-help">
+            Use 3–32 lowercase letters, numbers, and hyphens.
+          </p>
         </div>
 
         <div className="form-group">
-          <label htmlFor="game">
-            Game
-          </label>
+          <label htmlFor="game">Game</label>
 
-          <select
-            id="game"
-            name="game"
-            value={form.game}
-            onChange={updateGame}
-          >
+          <select id="game" name="game" value={form.game} onChange={updateGame}>
             <option value="minecraft">Minecraft</option>
             <option value="terraria">Terraria</option>
             <option value="valheim">Valheim</option>
@@ -178,9 +144,7 @@ function CreateServerForm({ onCreated }) {
         </div>
 
         <div className="form-group">
-          <label htmlFor="port_number">
-            Port
-          </label>
+          <label htmlFor="port_number">Port</label>
 
           <input
             id="port_number"
@@ -196,9 +160,7 @@ function CreateServerForm({ onCreated }) {
 
         {form.game === "terraria" && (
           <div className="form-group">
-            <label htmlFor="world_size">
-              World size
-            </label>
+            <label htmlFor="world_size">World size</label>
 
             <select
               id="world_size"
@@ -215,9 +177,7 @@ function CreateServerForm({ onCreated }) {
 
         {form.game === "terraria" && (
           <div className="form-group">
-            <label htmlFor="difficulty">
-              Terraria difficulty
-            </label>
+            <label htmlFor="difficulty">Terraria difficulty</label>
 
             <select
               id="difficulty"
@@ -235,9 +195,7 @@ function CreateServerForm({ onCreated }) {
 
         {form.game === "minecraft" && (
           <div className="form-group">
-            <label htmlFor="difficulty">
-              Minecraft difficulty
-            </label>
+            <label htmlFor="difficulty">Minecraft difficulty</label>
 
             <select
               id="difficulty"
@@ -255,9 +213,7 @@ function CreateServerForm({ onCreated }) {
 
         {form.game === "valheim" && (
           <div className="form-group">
-            <label htmlFor="valheim_modifier">
-              Valheim world modifier
-            </label>
+            <label htmlFor="valheim_modifier">Valheim world modifier</label>
 
             <select
               id="valheim_modifier"
@@ -276,12 +232,9 @@ function CreateServerForm({ onCreated }) {
           </div>
         )}
 
-        {(form.game === "terraria" ||
-          form.game === "minecraft") && (
+        {(form.game === "terraria" || form.game === "minecraft") && (
           <div className="form-group">
-            <label htmlFor="world_name">
-              World name
-            </label>
+            <label htmlFor="world_name">World name</label>
 
             <input
               id="world_name"
@@ -305,6 +258,5 @@ function CreateServerForm({ onCreated }) {
     </form>
   );
 }
-
 
 export default CreateServerForm;

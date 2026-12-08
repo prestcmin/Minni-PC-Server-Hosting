@@ -23,7 +23,6 @@ from ..services.session_service import (
     revoke_session,
 )
 
-
 router = APIRouter(
     prefix="/auth",
     tags=["authentication"],
@@ -48,11 +47,7 @@ def login(
     response: Response,
     database: Session = Depends(get_db),
 ):
-    user = database.scalar(
-        select(User).where(
-            User.username == request.username
-        )
-    )
+    user = database.scalar(select(User).where(User.username == request.username))
 
     if (
         user is None

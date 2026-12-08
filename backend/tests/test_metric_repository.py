@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from backend.app.models.database import ServerMetricSample
 from backend.app.repositories.metric_repository import (
@@ -10,9 +10,7 @@ from backend.app.repositories.metric_repository import (
 def test_create_sample_removes_samples_older_than_twelve_hours(
     database,
 ):
-    old_time = datetime.now(timezone.utc) - timedelta(
-        hours=13
-    )
+    old_time = datetime.now(UTC) - timedelta(hours=13)
 
     old_sample = ServerMetricSample(
         server_id=1,

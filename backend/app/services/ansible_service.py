@@ -6,12 +6,14 @@ from ..config import settings
 
 logger = logging.getLogger(__name__)
 
+
 @dataclass
 class AnsibleResult:
     success: bool
     return_code: int
     stdout: str
     stderr: str
+
 
 def run_ansible(
     action,
@@ -39,28 +41,36 @@ def run_ansible(
     ]
 
     if world_name is not None:
-        command.extend([
-            "-e",
-            f"world_name={world_name}",
-        ])
+        command.extend(
+            [
+                "-e",
+                f"world_name={world_name}",
+            ]
+        )
 
     if world_size is not None:
-        command.extend([
-            "-e",
-            f"world_size={world_size}",
-        ])
+        command.extend(
+            [
+                "-e",
+                f"world_size={world_size}",
+            ]
+        )
 
     if difficulty is not None:
-        command.extend([
-            "-e",
-            f"difficulty={difficulty}",
-        ])
+        command.extend(
+            [
+                "-e",
+                f"difficulty={difficulty}",
+            ]
+        )
 
     if valheim_modifier is not None:
-        command.extend([
-            "-e",
-            f"valheim_modifier={valheim_modifier}",
-        ])
+        command.extend(
+            [
+                "-e",
+                f"valheim_modifier={valheim_modifier}",
+            ]
+        )
 
     logger.info(
         "Starting Ansible action=%s game=%s server=%s",

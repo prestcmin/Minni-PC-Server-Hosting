@@ -3,7 +3,6 @@ from sqlalchemy import select
 from .database import SessionLocal
 from .models.database import Game
 
-
 GAMES = [
     {
         "slug": "minecraft",
@@ -32,9 +31,7 @@ def seed_games():
     try:
         for game_data in GAMES:
             existing = database.scalar(
-                select(Game).where(
-                    Game.slug == game_data["slug"]
-                )
+                select(Game).where(Game.slug == game_data["slug"])
             )
 
             if existing is None:

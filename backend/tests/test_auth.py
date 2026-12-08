@@ -1,6 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import delete, create_engine
+from sqlalchemy import create_engine, delete
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
@@ -8,7 +8,6 @@ from backend.app.database import Base, get_db
 from backend.app.main import app
 from backend.app.models.database import User, UserSession
 from backend.app.services.password_service import hash_password
-
 
 engine = create_engine(
     "sqlite+pysqlite:///:memory:",
@@ -25,6 +24,7 @@ def override_get_db():
     with Session(engine) as database:
         yield database
 
+
 @pytest.fixture
 def auth_client():
     previous_override = app.dependency_overrides.get(get_db)
@@ -39,6 +39,7 @@ def auth_client():
     else:
         app.dependency_overrides[get_db] = previous_override
 
+
 @pytest.fixture(autouse=True)
 def reset_database():
     with Session(engine) as database:
@@ -49,9 +50,7 @@ def reset_database():
         database.add(
             User(
                 username="test-admin",
-                password_hash=hash_password(
-                    "correct-password"
-                ),
+                password_hash=hash_password("correct-password"),
                 role="admin",
                 is_active=True,
             )
@@ -59,7 +58,10 @@ def reset_database():
 
         database.commit()
 
-def test_login_returns_user_and_sets_cookie(auth_client,):
+
+def test_login_returns_user_and_sets_cookie(
+    auth_client,
+):
     response = auth_client.post(
         "/auth/login",
         json={
@@ -75,7 +77,9 @@ def test_login_returns_user_and_sets_cookie(auth_client,):
     assert "minni_pc_session" in response.cookies
 
 
-def test_invalid_login_is_rejected(auth_client,):
+def test_invalid_login_is_rejected(
+    auth_client,
+):
     response = auth_client.post(
         "/auth/login",
         json={
@@ -85,12 +89,12 @@ def test_invalid_login_is_rejected(auth_client,):
     )
 
     assert response.status_code == 401
-    assert response.json()["detail"] == (
-        "Invalid username or password."
-    )
+    assert response.json()["detail"] == ("Invalid username or password.")
 
 
-def test_current_user_requires_login(auth_client,):
+def test_current_user_requires_login(
+    auth_client,
+):
     auth_client.cookies.clear()
 
     response = auth_client.get("/auth/me")
@@ -98,7 +102,9 @@ def test_current_user_requires_login(auth_client,):
     assert response.status_code == 401
 
 
-def test_current_user_returns_logged_in_user(auth_client,):
+def test_current_user_returns_logged_in_user(
+    auth_client,
+):
     login_response = auth_client.post(
         "/auth/login",
         json={
@@ -115,7 +121,9 @@ def test_current_user_returns_logged_in_user(auth_client,):
     assert response.json()["username"] == "test-admin"
 
 
-def test_logout_revokes_session(auth_client,):
+def test_logout_revokes_session(
+    auth_client,
+):
     login_response = auth_client.post(
         "/auth/login",
         json={

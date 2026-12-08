@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import (
     BigInteger,
@@ -17,7 +17,7 @@ from ..database import Base
 
 
 def utc_now():
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class Game(Base):
@@ -30,9 +30,7 @@ class Game(Base):
     docker_image: Mapped[str | None] = mapped_column(String(255))
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
 
-    servers: Mapped[list["Server"]] = relationship(
-        back_populates="game"
-    )
+    servers: Mapped[list["Server"]] = relationship(back_populates="game")
 
 
 class Server(Base):
@@ -75,7 +73,7 @@ class Server(Base):
         default=utc_now,
         onupdate=utc_now,
     )
-    
+
     last_started_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
@@ -86,9 +84,7 @@ class Server(Base):
         nullable=True,
     )
 
-    game: Mapped["Game"] = relationship(
-        back_populates="servers"
-    )
+    game: Mapped["Game"] = relationship(back_populates="servers")
 
     metric_samples: Mapped[list["ServerMetricSample"]] = relationship(
         back_populates="server",
@@ -138,9 +134,7 @@ class World(Base):
         default=utc_now,
     )
 
-    server: Mapped["Server"] = relationship(
-        back_populates="worlds"
-    )
+    server: Mapped["Server"] = relationship(back_populates="worlds")
 
 
 class Player(Base):
@@ -212,13 +206,9 @@ class ServerPlayer(Base):
         default=False,
     )
 
-    server: Mapped["Server"] = relationship(
-        back_populates="server_players"
-    )
+    server: Mapped["Server"] = relationship(back_populates="server_players")
 
-    player: Mapped["Player"] = relationship(
-        back_populates="server_players"
-    )
+    player: Mapped["Player"] = relationship(back_populates="server_players")
 
     __table_args__ = (
         UniqueConstraint(
@@ -249,9 +239,8 @@ class ServerEvent(Base):
         default=utc_now,
     )
 
-    server: Mapped["Server"] = relationship(
-        back_populates="events"
-    )
+    server: Mapped["Server"] = relationship(back_populates="events")
+
 
 class User(Base):
     __tablename__ = "users"
@@ -344,6 +333,7 @@ class UserSession(Base):
     user: Mapped["User"] = relationship(
         back_populates="sessions",
     )
+
 
 class ServerMetricSample(Base):
     __tablename__ = "server_metric_samples"

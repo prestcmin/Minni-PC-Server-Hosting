@@ -1,5 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { deployServer, getServerEvents, getServerMetrics, getServerPlayers, getServerWorld, listServers, removeServer, } from "./api";
+import {
+  deployServer,
+  getServerEvents,
+  getServerMetrics,
+  getServerPlayers,
+  getServerWorld,
+  listServers,
+  removeServer,
+} from "./api";
 
 describe("API service", () => {
   beforeEach(() => {
@@ -23,9 +31,7 @@ describe("API service", () => {
       }),
     );
 
-    await expect(listServers()).rejects.toThrow(
-      "String should match pattern",
-    );
+    await expect(listServers()).rejects.toThrow("String should match pattern");
   });
 
   it("returns servers from a successful request", async () => {
@@ -42,7 +48,7 @@ describe("API service", () => {
       vi.fn().mockResolvedValue({
         ok: true,
         json: async () => servers,
-      })
+      }),
     );
 
     const result = await listServers();
@@ -50,7 +56,7 @@ describe("API service", () => {
     expect(result).toEqual(servers);
     expect(fetch).toHaveBeenCalledWith(
       expect.stringContaining("/servers"),
-      expect.any(Object)
+      expect.any(Object),
     );
   });
 
@@ -63,25 +69,19 @@ describe("API service", () => {
         json: async () => ({
           detail: "Backend failure",
         }),
-      })
+      }),
     );
 
-    await expect(listServers()).rejects.toThrow(
-      "Backend failure"
-    );
+    await expect(listServers()).rejects.toThrow("Backend failure");
   });
 
   it("reports a network failure", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockRejectedValue(
-        new Error("Network failure")
-      )
+      vi.fn().mockRejectedValue(new Error("Network failure")),
     );
 
-    await expect(listServers()).rejects.toThrow(
-      "backend could not be reached"
-    );
+    await expect(listServers()).rejects.toThrow("backend could not be reached");
   });
 
   it("sends deployment data to the correct endpoint", async () => {
@@ -92,7 +92,7 @@ describe("API service", () => {
         json: async () => ({
           success: true,
         }),
-      })
+      }),
     );
 
     const server = {
@@ -107,9 +107,7 @@ describe("API service", () => {
     await deployServer(server);
 
     expect(fetch).toHaveBeenCalledWith(
-      expect.stringContaining(
-        "/servers/terraria-test/deploy"
-      ),
+      expect.stringContaining("/servers/terraria-test/deploy"),
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify({
@@ -122,7 +120,7 @@ describe("API service", () => {
           difficulty: "expert",
           valheim_modifier: undefined,
         }),
-      })
+      }),
     );
   });
 
@@ -146,7 +144,7 @@ describe("API service", () => {
       vi.fn().mockResolvedValue({
         ok: true,
         json: async () => events,
-      })
+      }),
     );
 
     const result = await getServerEvents({
@@ -156,10 +154,8 @@ describe("API service", () => {
     expect(result).toEqual(events);
 
     expect(fetch).toHaveBeenCalledWith(
-      expect.stringContaining(
-        "/servers/terraria-world-test/events"
-      ),
-      expect.any(Object)
+      expect.stringContaining("/servers/terraria-world-test/events"),
+      expect.any(Object),
     );
   });
 
@@ -178,7 +174,7 @@ describe("API service", () => {
       vi.fn().mockResolvedValue({
         ok: true,
         json: async () => metrics,
-      })
+      }),
     );
 
     const result = await getServerMetrics({
@@ -188,10 +184,8 @@ describe("API service", () => {
     expect(result).toEqual(metrics);
 
     expect(fetch).toHaveBeenCalledWith(
-      expect.stringContaining(
-        "/servers/terraria-world-test/metrics"
-      ),
-      expect.any(Object)
+      expect.stringContaining("/servers/terraria-world-test/metrics"),
+      expect.any(Object),
     );
   });
 
@@ -217,7 +211,7 @@ describe("API service", () => {
       vi.fn().mockResolvedValue({
         ok: true,
         json: async () => players,
-      })
+      }),
     );
 
     const result = await getServerPlayers({
@@ -227,10 +221,8 @@ describe("API service", () => {
     expect(result).toEqual(players);
 
     expect(fetch).toHaveBeenCalledWith(
-      expect.stringContaining(
-        "/servers/terraria-world-test/players"
-      ),
-      expect.any(Object)
+      expect.stringContaining("/servers/terraria-world-test/players"),
+      expect.any(Object),
     );
   });
 
@@ -253,7 +245,7 @@ describe("API service", () => {
       vi.fn().mockResolvedValue({
         ok: true,
         json: async () => world,
-      })
+      }),
     );
 
     const result = await getServerWorld({
@@ -263,10 +255,8 @@ describe("API service", () => {
     expect(result).toEqual(world);
 
     expect(fetch).toHaveBeenCalledWith(
-      expect.stringContaining(
-        "/servers/terraria-world-test/world"
-      ),
-      expect.any(Object)
+      expect.stringContaining("/servers/terraria-world-test/world"),
+      expect.any(Object),
     );
   });
 
@@ -278,7 +268,7 @@ describe("API service", () => {
         json: async () => ({
           success: true,
         }),
-      })
+      }),
     );
 
     await removeServer({
@@ -286,12 +276,10 @@ describe("API service", () => {
     });
 
     expect(fetch).toHaveBeenCalledWith(
-      expect.stringContaining(
-        "/servers/minecraft-test"
-      ),
+      expect.stringContaining("/servers/minecraft-test"),
       expect.objectContaining({
         method: "DELETE",
-      })
+      }),
     );
   });
 });

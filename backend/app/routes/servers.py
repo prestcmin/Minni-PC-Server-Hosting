@@ -1,20 +1,25 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..repositories import server_repository, world_repository, event_repository, metric_repository
 from ..database import get_db
 from ..models.database import Game, Server, World
-from ..models.server import ServerRequest
 from ..models.player import PlayerSeenRequest
-from ..repositories import player_repository
+from ..models.server import ServerRequest
+from ..repositories import (
+    event_repository,
+    metric_repository,
+    player_repository,
+    server_repository,
+    world_repository,
+)
 from ..repositories.player_repository import record_player_seen
 from ..services.ansible_service import run_ansible
+from ..services.auth_dependencies import get_current_user, require_admin
+from ..services.docker_metrics_service import collect_container_metrics
 from ..services.docker_service import reconcile_servers
-from ..services.docker_metrics_service import (collect_container_metrics)
-from ..services.auth_dependencies import (get_current_user,require_admin)
 
 router = APIRouter(
     prefix="/servers",
@@ -24,15 +29,17 @@ router = APIRouter(
     ],
 )
 
+
 def get_server_by_name(database: Session, server_name: str):
     return server_repository.get_by_name(database, server_name)
 
-@router.post("/{server_id}/players",
+
+@router.post(
+    "/{server_id}/players",
     dependencies=[
         Depends(require_admin),
     ],
 )
-
 def record_player(
     server_id: str,
     request: PlayerSeenRequest,
@@ -65,12 +72,11 @@ def record_player(
             "first_joined_at": server_player.first_joined_at,
             "last_seen_at": server_player.last_seen_at,
             "join_count": server_player.join_count,
-            "total_playtime_seconds": (
-                server_player.total_playtime_seconds
-            ),
+            "total_playtime_seconds": (server_player.total_playtime_seconds),
             "is_active": server_player.is_active,
         },
     }
+
 
 @router.get("/{server_id}/world")
 def get_server_world(
@@ -112,6 +118,7 @@ def get_server_world(
         },
     }
 
+
 @router.get("/{server_id}/players")
 def list_players(
     server_id: str,
@@ -138,13 +145,9 @@ def list_players(
                 "id": server_player.player.id,
                 "player_uuid": server_player.player.player_uuid,
                 "display_name": server_player.player.display_name,
-                "first_joined_at": (
-                    server_player.first_joined_at
-                ),
+                "first_joined_at": (server_player.first_joined_at),
                 "last_seen_at": server_player.last_seen_at,
-                "total_playtime_seconds": (
-                    server_player.total_playtime_seconds
-                ),
+                "total_playtime_seconds": (server_player.total_playtime_seconds),
                 "join_count": server_player.join_count,
                 "is_active": server_player.is_active,
             }
@@ -152,6 +155,7 @@ def list_players(
         ],
         "player_count": len(server_players),
     }
+
 
 @router.get("")
 def list_servers(
@@ -161,10 +165,8 @@ def list_servers(
 
     servers = server_repository.list_all(database)
 
-    return [
-        serialize_server(server)
-        for server in servers
-    ]
+    return [serialize_server(server) for server in servers]
+
 
 @router.get("/{server_id}/events")
 def list_server_events(
@@ -200,6 +202,7 @@ def list_server_events(
         ],
     }
 
+
 def serialize_server(server: Server) -> dict:
     return {
         "id": server.id,
@@ -214,19 +217,19 @@ def serialize_server(server: Server) -> dict:
         "last_stopped_at": server.last_stopped_at,
     }
 
+
 def get_cleanup_error(result) -> str | None:
     if result.success:
         return None
 
     output = "\n".join(
         line
-        for line in (
-            result.stderr + "\n" + result.stdout
-        ).splitlines()
+        for line in (result.stderr + "\n" + result.stdout).splitlines()
         if not line.startswith("[WARNING]")
     ).strip()
 
     return output[-2000:] if output else None
+
 
 @router.get("/{server_id}/metrics/history")
 def server_metric_history(
@@ -256,24 +259,17 @@ def server_metric_history(
         "samples": [
             {
                 "cpu_percent": sample.cpu_percent,
-                "memory_usage_bytes": (
-                    sample.memory_usage_bytes
-                ),
-                "memory_limit_bytes": (
-                    sample.memory_limit_bytes
-                ),
+                "memory_usage_bytes": (sample.memory_usage_bytes),
+                "memory_limit_bytes": (sample.memory_limit_bytes),
                 "memory_percent": sample.memory_percent,
-                "network_rx_bytes": (
-                    sample.network_rx_bytes
-                ),
-                "network_tx_bytes": (
-                    sample.network_tx_bytes
-                ),
+                "network_rx_bytes": (sample.network_rx_bytes),
+                "network_tx_bytes": (sample.network_tx_bytes),
                 "collected_at": sample.collected_at,
             }
             for sample in reversed(samples)
         ],
     }
+
 
 @router.get("/{server_id}/metrics")
 def server_metrics(
@@ -289,9 +285,7 @@ def server_metrics(
         )
 
     try:
-        metrics = collect_container_metrics(
-            server.container_name
-        )
+        metrics = collect_container_metrics(server.container_name)
 
         sample = metric_repository.create_sample(
             database=database,
@@ -324,15 +318,14 @@ def server_metrics(
         "collected_at": sample.collected_at,
     }
 
+
 def perform_server_action(
     request: ServerRequest,
     server_id: str,
     action: str,
     database: Session,
 ):
-    game_record = database.scalar(
-       select(Game).where(Game.slug == request.game)
-    )
+    game_record = database.scalar(select(Game).where(Game.slug == request.game))
 
     if game_record is None:
         raise HTTPException(
@@ -348,9 +341,9 @@ def perform_server_action(
                 server_name=server_id,
                 game=game_record,
                 port_number=request.port_number,
-        container_name=server_id,
-        compose_project=server_id,
-        status="deploying",
+                container_name=server_id,
+                compose_project=server_id,
+                status="deploying",
             )
 
         server.game = game_record
@@ -368,25 +361,24 @@ def perform_server_action(
             database,
             server.id,
         )
-    
+
         if world is None:
             world = World(
                 server_id=server.id,
                 world_name=request.world_name or "world",
                 is_active=True,
             )
-    
+
         world.world_name = request.world_name or "world"
         world.world_size = request.world_size
         world.difficulty = request.difficulty
         world.valheim_modifier = request.valheim_modifier
         world.world_path = (
-            f"/opt/{request.game}/config/Worlds/"
-            f"{world.world_name}.wld"
+            f"/opt/{request.game}/config/Worlds/{world.world_name}.wld"
             if request.game == "terraria"
             else None
         )
-    
+
         world_repository.save(database, world)
 
     elif server is None:
@@ -417,7 +409,7 @@ def perform_server_action(
     if not result.success:
         server.status = "failed"
         server.last_error = "Ansible operation failed."
-        server.updated_at = datetime.now(timezone.utc)
+        server.updated_at = datetime.now(UTC)
 
         server_repository.save(database, server)
 
@@ -456,7 +448,7 @@ def perform_server_action(
             "action": action,
         }
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     if action in ["deploy", "start", "restart"]:
         server.status = "running"
@@ -466,23 +458,24 @@ def perform_server_action(
         server.last_stopped_at = now
 
     server.last_error = None
-    server.updated_at = datetime.now(timezone.utc)
+    server.updated_at = datetime.now(UTC)
 
     server_repository.save(database, server)
 
     return {
         "success": True,
         "server": serialize_server(server),
-    "action": action,
+        "action": action,
         "message": "Server action completed successfully.",
     }
 
-@router.post("/{server_id}/deploy",
+
+@router.post(
+    "/{server_id}/deploy",
     dependencies=[
         Depends(require_admin),
     ],
 )
-
 def deploy_server(
     server_id: str,
     request: ServerRequest,
@@ -495,12 +488,13 @@ def deploy_server(
         database=database,
     )
 
-@router.post("/{server_id}/start",
+
+@router.post(
+    "/{server_id}/start",
     dependencies=[
         Depends(require_admin),
     ],
 )
-
 def start_server(
     server_id: str,
     request: ServerRequest,
@@ -514,12 +508,12 @@ def start_server(
     )
 
 
-@router.post("/{server_id}/stop",
+@router.post(
+    "/{server_id}/stop",
     dependencies=[
         Depends(require_admin),
     ],
 )
-
 def stop_server(
     server_id: str,
     request: ServerRequest,
@@ -533,12 +527,12 @@ def stop_server(
     )
 
 
-@router.post("/{server_id}/restart",
+@router.post(
+    "/{server_id}/restart",
     dependencies=[
         Depends(require_admin),
     ],
 )
-
 def restart_server(
     server_id: str,
     request: ServerRequest,
@@ -551,12 +545,13 @@ def restart_server(
         database=database,
     )
 
-@router.delete("/{server_id}",
+
+@router.delete(
+    "/{server_id}",
     dependencies=[
         Depends(require_admin),
     ],
 )
-
 def delete_server(
     server_id: str,
     database: Session = Depends(get_db),
@@ -582,8 +577,8 @@ def delete_server(
         world_name=world.world_name if world else None,
         world_size=world.world_size if world else None,
         difficulty=world.difficulty if world else None,
-        valheim_modifier=( world.valheim_modifier if world else None ),
- )
+        valheim_modifier=(world.valheim_modifier if world else None),
+    )
 
     # Delete the database record even if the container is already missing.
     server_repository.delete(database, server)

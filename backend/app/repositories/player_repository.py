@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -10,9 +10,7 @@ def get_by_uuid(
     database: Session,
     player_uuid: str,
 ) -> Player | None:
-    return database.scalar(
-        select(Player).where(Player.player_uuid == player_uuid)
-    )
+    return database.scalar(select(Player).where(Player.player_uuid == player_uuid))
 
 
 def get_server_player(
@@ -34,7 +32,7 @@ def record_player_seen(
     player_uuid: str,
     display_name: str,
 ) -> ServerPlayer:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     player = get_by_uuid(database, player_uuid)
 
@@ -77,6 +75,7 @@ def record_player_seen(
     database.refresh(server_player)
 
     return server_player
+
 
 def list_for_server(
     database: Session,

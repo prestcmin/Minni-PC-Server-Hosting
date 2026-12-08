@@ -2,7 +2,6 @@ from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -11,13 +10,9 @@ class Settings(BaseSettings):
 
     ansible_project_dir: Path = PROJECT_ROOT
 
-    ansible_inventory: str = (
-        "server-management/inventory.ini"
-    )
+    ansible_inventory: str = "server-management/inventory.ini"
 
-    ansible_playbook: str = (
-        "server-management/site.yaml"
-    )
+    ansible_playbook: str = "server-management/site.yaml"
 
     session_cookie_name: str = "minni_pc_session"
 

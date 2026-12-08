@@ -1,8 +1,7 @@
 import argparse
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATABASE_PATH = PROJECT_ROOT / "backend" / "servers.db"
@@ -36,9 +35,7 @@ def main() -> None:
     if args.output:
         destination = args.output
     else:
-        timestamp = datetime.now(timezone.utc).strftime(
-            "%Y%m%dT%H%M%SZ"
-        )
+        timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
         destination = BACKUP_DIRECTORY / f"servers-{timestamp}.db"
 
     backup_database(destination)

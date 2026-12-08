@@ -18,10 +18,7 @@ function ServerActionButtons({
         {actionIsActive("start") ? "Starting..." : "Start"}
       </button>
 
-      <button
-        disabled={actionIsActive("stop")}
-        onClick={() => onStop(server)}
-      >
+      <button disabled={actionIsActive("stop")} onClick={() => onStop(server)}>
         {actionIsActive("stop") ? "Stopping..." : "Stop"}
       </button>
 

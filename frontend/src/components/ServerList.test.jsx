@@ -24,12 +24,7 @@ const defaultProps = {
 
 describe("ServerList", () => {
   it("shows a loading message", () => {
-    render(
-      <ServerList
-        {...defaultProps}
-        loading={true}
-      />
-    );
+    render(<ServerList {...defaultProps} loading={true} />);
 
     expect(screen.getByText("Loading servers...")).toBeInTheDocument();
   });
@@ -43,7 +38,7 @@ describe("ServerList", () => {
         servers={[]}
         error="Backend unavailable"
         onRefresh={onRefresh}
-      />
+      />,
     );
 
     expect(screen.getByText("Backend unavailable")).toBeInTheDocument();
@@ -55,52 +50,47 @@ describe("ServerList", () => {
     expect(retryButton).toBeInTheDocument();
   });
 
-it("hides administrative actions for viewers", () => {
-  render(
-    <ServerList
-      servers={[
-        {
-          server_name: "minecraft-test",
-          game: "minecraft",
-          port_number: 25565,
-          status: "running",
-        },
-      ]}
-      isAdmin={false}
-      onOpen={vi.fn()}
-      onStart={vi.fn()}
-      onStop={vi.fn()}
-      onRestart={vi.fn()}
-      onRemove={vi.fn()}
-    />,
-  );
-
-  expect(
-    screen.getByRole("button", {
-      name: "Details",
-    }),
-  ).toBeInTheDocument();
-
-  expect(
-    screen.queryByRole("button", {
-      name: "Start",
-    }),
-  ).not.toBeInTheDocument();
-
-  expect(
-    screen.queryByRole("button", {
-      name: "Remove",
-    }),
-  ).not.toBeInTheDocument();
-});
-
-  it("shows the empty state", () => {
+  it("hides administrative actions for viewers", () => {
     render(
       <ServerList
-        {...defaultProps}
-        servers={[]}
-      />
+        servers={[
+          {
+            server_name: "minecraft-test",
+            game: "minecraft",
+            port_number: 25565,
+            status: "running",
+          },
+        ]}
+        isAdmin={false}
+        onOpen={vi.fn()}
+        onStart={vi.fn()}
+        onStop={vi.fn()}
+        onRestart={vi.fn()}
+        onRemove={vi.fn()}
+      />,
     );
+
+    expect(
+      screen.getByRole("button", {
+        name: "Details",
+      }),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.queryByRole("button", {
+        name: "Start",
+      }),
+    ).not.toBeInTheDocument();
+
+    expect(
+      screen.queryByRole("button", {
+        name: "Remove",
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows the empty state", () => {
+    render(<ServerList {...defaultProps} servers={[]} />);
 
     expect(screen.getByText("No servers deployed")).toBeInTheDocument();
   });
@@ -128,19 +118,19 @@ it("hides administrative actions for viewers", () => {
         onStop={vi.fn()}
         onRestart={vi.fn()}
         onRemove={vi.fn()}
-      />
+      />,
     );
 
     await user.click(
       screen.getByRole("button", {
         name: "Details",
-      })
+      }),
     );
 
     expect(onOpen).toHaveBeenCalledWith(
       expect.objectContaining({
         server_name: "minecraft-test",
-      })
+      }),
     );
   });
 
@@ -148,7 +138,9 @@ it("hides administrative actions for viewers", () => {
     render(<ServerList {...defaultProps} />);
 
     expect(screen.getByText("minecraft-test")).toBeInTheDocument();
-    expect(screen.getByText(/minecraft\s+·\s+Port\s+25566/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/minecraft\s+·\s+Port\s+25566/i),
+    ).toBeInTheDocument();
     expect(screen.getByText(/25566/)).toBeInTheDocument();
     expect(screen.getByText("Running")).toBeInTheDocument();
   });
@@ -157,17 +149,9 @@ it("hides administrative actions for viewers", () => {
     const user = userEvent.setup();
     const onStart = vi.fn();
 
-    render(
-      <ServerList
-        {...defaultProps}
-        isAdmin={true}
-        onStart={onStart}
-      />
-    );
+    render(<ServerList {...defaultProps} isAdmin={true} onStart={onStart} />);
 
-    await user.click(
-      screen.getByRole("button", { name: /^start$/i })
-    );
+    await user.click(screen.getByRole("button", { name: /^start$/i }));
 
     expect(onStart).toHaveBeenCalledWith(server);
   });
@@ -176,17 +160,9 @@ it("hides administrative actions for viewers", () => {
     const user = userEvent.setup();
     const onStop = vi.fn();
 
-    render(
-      <ServerList
-        {...defaultProps}
-        isAdmin={true}
-        onStop={onStop}
-      />
-    );
+    render(<ServerList {...defaultProps} isAdmin={true} onStop={onStop} />);
 
-    await user.click(
-      screen.getByRole("button", { name: /^stop$/i })
-    );
+    await user.click(screen.getByRole("button", { name: /^stop$/i }));
 
     expect(onStop).toHaveBeenCalledWith(server);
   });
@@ -196,16 +172,10 @@ it("hides administrative actions for viewers", () => {
     const onRestart = vi.fn();
 
     render(
-      <ServerList
-        {...defaultProps}
-        isAdmin={true}
-        onRestart={onRestart}
-      />
+      <ServerList {...defaultProps} isAdmin={true} onRestart={onRestart} />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: /^restart$/i })
-    );
+    await user.click(screen.getByRole("button", { name: /^restart$/i }));
 
     expect(onRestart).toHaveBeenCalledWith(server);
   });
@@ -214,17 +184,9 @@ it("hides administrative actions for viewers", () => {
     const user = userEvent.setup();
     const onRemove = vi.fn();
 
-    render(
-      <ServerList
-        {...defaultProps}
-        isAdmin={true}
-        onRemove={onRemove}
-      />
-    );
+    render(<ServerList {...defaultProps} isAdmin={true} onRemove={onRemove} />);
 
-    await user.click(
-      screen.getByRole("button", { name: /^remove$/i })
-    );
+    await user.click(screen.getByRole("button", { name: /^remove$/i }));
 
     expect(onRemove).toHaveBeenCalledWith(server);
   });
@@ -237,7 +199,7 @@ it("hides administrative actions for viewers", () => {
         activeActions={{
           "minecraft-test-start": true,
         }}
-      />
+      />,
     );
 
     const startButton = screen.getByRole("button", {

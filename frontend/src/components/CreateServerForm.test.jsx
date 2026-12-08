@@ -17,7 +17,7 @@ describe("CreateServerForm", () => {
     render(<CreateServerForm onCreated={vi.fn()} />);
 
     expect(
-      screen.getByRole("heading", { name: /create a server/i })
+      screen.getByRole("heading", { name: /create a server/i }),
     ).toBeInTheDocument();
 
     expect(screen.getByLabelText(/server name/i)).toBeInTheDocument();
@@ -29,9 +29,7 @@ describe("CreateServerForm", () => {
     render(<CreateServerForm onCreated={vi.fn()} />);
 
     expect(screen.getByLabelText(/world size/i)).toBeInTheDocument();
-    expect(
-      screen.getByLabelText(/terraria difficulty/i)
-    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/terraria difficulty/i)).toBeInTheDocument();
   });
 
   it("shows Minecraft difficulty when Minecraft is selected", async () => {
@@ -39,18 +37,11 @@ describe("CreateServerForm", () => {
 
     render(<CreateServerForm onCreated={vi.fn()} />);
 
-    await user.selectOptions(
-      screen.getByLabelText(/game/i),
-      "minecraft"
-    );
+    await user.selectOptions(screen.getByLabelText(/game/i), "minecraft");
 
-    expect(
-      screen.getByLabelText(/minecraft difficulty/i)
-    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/minecraft difficulty/i)).toBeInTheDocument();
 
-    expect(
-      screen.queryByLabelText(/world size/i)
-    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/world size/i)).not.toBeInTheDocument();
   });
 
   it("shows Valheim modifier when Valheim is selected", async () => {
@@ -58,18 +49,13 @@ describe("CreateServerForm", () => {
 
     render(<CreateServerForm onCreated={vi.fn()} />);
 
-    await user.selectOptions(
-      screen.getByLabelText(/game/i),
-      "valheim"
-    );
+    await user.selectOptions(screen.getByLabelText(/game/i), "valheim");
 
     expect(
-      screen.getByLabelText(/valheim world modifier/i)
+      screen.getByLabelText(/valheim world modifier/i),
     ).toBeInTheDocument();
 
-    expect(
-      screen.queryByLabelText(/world size/i)
-    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/world size/i)).not.toBeInTheDocument();
   });
 
   it("requires a server name", async () => {
@@ -82,12 +68,10 @@ describe("CreateServerForm", () => {
     await user.click(
       screen.getByRole("button", {
         name: /continue to configuration|deploy/i,
-      })
+      }),
     );
 
-    expect(
-      screen.getByText("A server name is required.")
-    ).toBeInTheDocument();
+    expect(screen.getByText("A server name is required.")).toBeInTheDocument();
 
     expect(deployServer).not.toHaveBeenCalled();
 
@@ -97,17 +81,10 @@ describe("CreateServerForm", () => {
   it("rejects invalid server names before submitting", async () => {
     const user = userEvent.setup();
 
-    render(
-      <CreateServerForm
-        onCreated={vi.fn()}
-      />,
-    );
+    render(<CreateServerForm onCreated={vi.fn()} />);
 
-    await user.type(
-      screen.getByLabelText("Server name"),
-      "Terraria Server",
-    );
-  
+    await user.type(screen.getByLabelText("Server name"), "Terraria Server");
+
     await user.click(
       screen.getByRole("button", {
         name: "Continue to configuration",
@@ -115,9 +92,7 @@ describe("CreateServerForm", () => {
     );
 
     expect(
-      await screen.findByText(
-        /lowercase letters, numbers, and hyphens only/i,
-      ),
+      await screen.findByText(/lowercase letters, numbers, and hyphens only/i),
     ).toBeInTheDocument();
 
     expect(deployServer).not.toHaveBeenCalled();
@@ -125,32 +100,27 @@ describe("CreateServerForm", () => {
 
   it("shows a loading state while deploying", async () => {
     const user = userEvent.setup();
-	
+
     let resolveDeployment;
-	
+
     deployServer.mockReturnValue(
       new Promise((resolve) => {
         resolveDeployment = resolve;
-      })
+      }),
     );
-  
+
     render(<CreateServerForm onCreated={vi.fn()} />);
-	
-    await user.type(
-      screen.getByLabelText(/server name/i),
-      "terraria-test"
-    );
-	
+
+    await user.type(screen.getByLabelText(/server name/i), "terraria-test");
+
     await user.click(
       screen.getByRole("button", {
         name: /continue to configuration|deploy/i,
-      })
+      }),
     );
 
-    expect(
-      await screen.findByText("Deploying...")
-    ).toBeInTheDocument();
-  
+    expect(await screen.findByText("Deploying...")).toBeInTheDocument();
+
     resolveDeployment({
       success: true,
       server: {
@@ -158,11 +128,9 @@ describe("CreateServerForm", () => {
         status: "running",
       },
     });
-	
+
     await waitFor(() => {
-      expect(
-        screen.queryByText("Deploying...")
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText("Deploying...")).not.toBeInTheDocument();
     });
   });
 
@@ -180,15 +148,12 @@ describe("CreateServerForm", () => {
 
     render(<CreateServerForm onCreated={onCreated} />);
 
-    await user.type(
-      screen.getByLabelText(/server name/i),
-      "terraria-test"
-    );
+    await user.type(screen.getByLabelText(/server name/i), "terraria-test");
 
     await user.click(
       screen.getByRole("button", {
         name: /continue to configuration|deploy/i,
-      })
+      }),
     );
 
     await waitFor(() => {
@@ -199,25 +164,20 @@ describe("CreateServerForm", () => {
   it("displays a deployment error", async () => {
     const user = userEvent.setup();
 
-    deployServer.mockRejectedValue(
-      new Error("Ansible operation failed.")
-    );
+    deployServer.mockRejectedValue(new Error("Ansible operation failed."));
 
     render(<CreateServerForm onCreated={vi.fn()} />);
 
-    await user.type(
-      screen.getByLabelText(/server name/i),
-      "terraria-test"
-    );
+    await user.type(screen.getByLabelText(/server name/i), "terraria-test");
 
     await user.click(
       screen.getByRole("button", {
         name: /continue to configuration|deploy/i,
-      })
+      }),
     );
 
     expect(
-      await screen.findByText("Ansible operation failed.")
+      await screen.findByText("Ansible operation failed."),
     ).toBeInTheDocument();
   });
 });

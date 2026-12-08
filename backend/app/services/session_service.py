@@ -10,9 +10,7 @@ from ..models.database import User, UserSession, utc_now
 
 
 def _hash_session_token(token: str) -> str:
-    return hashlib.sha256(
-        token.encode("utf-8")
-    ).hexdigest()
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
 def create_session(
@@ -26,9 +24,7 @@ def create_session(
     user_session = UserSession(
         session_token_hash=token_hash,
         user_id=user.id,
-        expires_at=now + timedelta(
-            hours=settings.session_expire_hours
-        ),
+        expires_at=now + timedelta(hours=settings.session_expire_hours),
         created_at=now,
         last_seen_at=now,
     )
@@ -52,8 +48,7 @@ def get_user_from_session(
     now = utc_now()
 
     user_session = database.scalar(
-        select(UserSession)
-        .where(
+        select(UserSession).where(
             UserSession.session_token_hash == token_hash,
             UserSession.revoked_at.is_(None),
             UserSession.expires_at > now,
@@ -84,8 +79,7 @@ def revoke_session(
     token_hash = _hash_session_token(raw_token)
 
     user_session = database.scalar(
-        select(UserSession)
-        .where(
+        select(UserSession).where(
             UserSession.session_token_hash == token_hash,
             UserSession.revoked_at.is_(None),
         )

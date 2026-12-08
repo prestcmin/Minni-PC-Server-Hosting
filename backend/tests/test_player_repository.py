@@ -50,11 +50,7 @@ def test_record_player_seen_creates_player_and_server_link(database):
     assert link.is_active is True
     assert link.total_playtime_seconds == 0
 
-    player = database.scalar(
-        select(Player).where(
-            Player.player_uuid == "player-123"
-        )
-    )
+    player = database.scalar(select(Player).where(Player.player_uuid == "player-123"))
 
     assert player is not None
     assert player.display_name == "TestPlayer"
